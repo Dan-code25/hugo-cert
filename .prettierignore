@@ -1,0 +1,10 @@
+# Dependencies and generated output
+node_modules/
+dist/
+*.tsbuildinfo
+package-lock.json
+
+# Installed skills and tool-managed files
+.agents/
+.superpowers/
+skills-lock.json

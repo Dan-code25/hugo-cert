@@ -1,0 +1,15 @@
+# Dependencies and generated output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local configuration; commit only the example
+.env
+.env.*
+!.env.example
+
+# Local tooling and operating system files
+*.log
+.DS_Store
+Thumbs.db
+.superpowers/
