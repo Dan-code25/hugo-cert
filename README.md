@@ -4,7 +4,7 @@ Internal certificate-generation application for **AWS Student Builder Groups–H
 
 ## Current status
 
-The React/TypeScript application, Tailwind integration, Lucide icons, and agreed folder skeleton are initialized. The rendered page is a static setup screen; authentication and certificate-generation features are not implemented yet.
+The React/TypeScript application, Tailwind integration, Lucide icons, and agreed folder skeleton are initialized. ESLint and a Vitest/Testing Library harness are configured, with regression tests for the auth/certificates import boundary (P0-1). The rendered page is a static setup screen; authentication and certificate-generation features are not implemented yet.
 
 ## Requirements
 
@@ -22,31 +22,43 @@ Open the local URL printed by Vite. No environment variables or Supabase credent
 
 ## Commands
 
-| Command                | Purpose                                               |
-| ---------------------- | ----------------------------------------------------- |
-| `npm run dev`          | Start the development server                          |
-| `npm run typecheck`    | Check application and Vite configuration types        |
-| `npm run build`        | Type-check and produce a production bundle in `dist/` |
-| `npm run preview`      | Serve the production bundle locally after building    |
-| `npm run format`       | Format project files with Prettier                    |
-| `npm run format:check` | Check formatting without changing files               |
+| Command                | Purpose                                                   |
+| ---------------------- | --------------------------------------------------------- |
+| `npm run dev`          | Start the development server                              |
+| `npm run typecheck`    | Check application and Vite configuration types            |
+| `npm run build`        | Type-check and produce a production bundle in `dist/`     |
+| `npm run preview`      | Serve the production bundle locally after building        |
+| `npm run lint`         | Check JS/TS, React Hooks, and the feature import boundary |
+| `npm run test`         | Run the Vitest suite once (no watch mode)                 |
+| `npm run format`       | Format project files with Prettier                        |
+| `npm run format:check` | Check formatting without changing files                   |
 
 ## Installed dependencies
 
-| Area       | Direct packages                                                 |
-| ---------- | --------------------------------------------------------------- |
-| React      | `react`, `react-dom`                                            |
-| Icons      | `lucide-react`                                                  |
-| Build      | `vite`, `@vitejs/plugin-react`                                  |
-| Types      | `typescript`, `@types/react`, `@types/react-dom`, `@types/node` |
-| Styling    | `tailwindcss`, `@tailwindcss/vite`                              |
-| Formatting | `prettier`                                                      |
+| Area       | Direct packages                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| React      | `react`, `react-dom`                                                                                                            |
+| Icons      | `lucide-react`                                                                                                                  |
+| Build      | `vite`, `@vitejs/plugin-react`                                                                                                  |
+| Types      | `typescript`, `@types/react`, `@types/react-dom`, `@types/node`                                                                 |
+| Styling    | `tailwindcss`, `@tailwindcss/vite`                                                                                              |
+| Formatting | `prettier`                                                                                                                      |
+| Linting    | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`                                                        |
+| Testing    | `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom` |
 
 Direct dependency versions are pinned in `package.json`; `package-lock.json` records the resolved dependency tree. Use npm consistently. Required transitive dependencies are installed with these packages.
 
 Tailwind uses its Vite plugin and the CSS import in `src/styles/globals.css`. This baseline does not require a separate Tailwind or PostCSS configuration file.
 
 Prettier uses `.prettierrc.json`: two-space indentation (`tabWidth: 2`, `useTabs: false`) and semicolons (`semi: true`). `.prettierignore` excludes generated files and installed skill materials.
+
+## Linting and tests
+
+`eslint.config.js` uses recommended JavaScript, TypeScript, and React Hooks checks. The TypeScript-aware `no-restricted-imports` rule prevents direct static imports and re-exports between `auth` and `certificates`, including type-only imports, `@/` paths, and relative paths. Cross-feature coordination belongs in `src/app/`. This is a lexical import check, not a dependency graph audit; dynamic imports and indirect dependencies are outside this rule's scope.
+
+`vite.config.ts` configures Vitest with jsdom and the same `@/` alias as the application. `tests/setup.ts` installs jest-dom matchers and cleans up rendered components after each test. Import `describe`, `it`, and `expect` from `vitest` explicitly; globals are not enabled. Focused tests live beside their source as `.test.ts` / `.test.tsx`; root tooling tests use `.test.js` and may select the Node environment. Browser E2E tooling remains deferred.
+
+The persistent suite in `eslint.config.test.js` lints synthetic source through the real ESLint configuration to guard against alias/relative boundary bypasses, type imports, and re-exports while preserving same-feature/shared imports and application composition. Add component tests when observable behavior warrants them; the static starter screen does not need a smoke test. See [AGENTS.md](AGENTS.md) for the testing policy.
 
 ## Project organization
 
@@ -65,7 +77,7 @@ Empty directories contain `.gitkeep` so Git retains the skeleton. Remove each ma
 
 ## Deferred work
 
-Supabase SDK/configuration, routing, UI libraries, linting, testing tools, CSV parsing, PDF/font processing, and ZIP packaging require separate dependency planning before installation. There is no automated test suite or lint command yet; the current setup is checked through TypeScript, a production build, formatting checks, and browser inspection.
+Supabase SDK/configuration, routing, UI libraries, browser E2E tooling, CSV parsing, PDF/font processing, and ZIP packaging require separate dependency planning before installation. CI (P0-2) and all other Phase 0 tasks remain deferred. No runtime certificate dependencies were added by P0-1.
 
 ## Planning documents
 
