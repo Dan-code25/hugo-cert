@@ -197,8 +197,8 @@ Implementation tracking (December 1, 2026; Phase 1 remains gated):
 | P0-3 | Complete                          | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6      |
 | P0-4 | Complete                          | `9984187`; independent review approved tokens, font loading, contrast and 320px reflow                                                     |
 | P0-5 | Complete                          | `5f820b9`, `8de922d`, `bbd6079`; independent re-review approved fixture integrity and scoped ESLint warmup; combined suite passes 54 tests |
-| P0-6 | In progress                       | GPT worker validating glyph coverage, embedding and preview-to-PDF fidelity after dependency approval                                      |
-| P0-7 | Pending                           | Requires P0-5 and P0-6; benchmark evidence and concurrency decision pending                                                                |
+| P0-6 | Complete                          | `1fff88c`, `e0f5510`; independent re-review approved shaped subsets, exact PDF text and shallow fit; integrated gates pass 100 tests       |
+| P0-7 | In progress                       | GPT worker measuring 100/500-certificate capacity, memory and cancellation on the reviewed P0-6 pipeline                                   |
 
 The following exit criteria remain the authority; task progress does not imply Phase 0 approval:
 

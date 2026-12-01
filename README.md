@@ -4,7 +4,7 @@ Internal certificate-generation application for **AWS Student Builder Groups–H
 
 ## Current status
 
-The React/TypeScript application, Tailwind integration, Lucide icons, and agreed folder skeleton are initialized. ESLint and a Vitest/Testing Library harness are configured, with regression tests for the auth/certificates import boundary (P0-1). The rendered page is a static setup screen; authentication and certificate-generation features are not implemented yet.
+The starter shell has self-hosted Inter and approved design tokens. Phase 0 includes GitHub Actions CI, licensed certificate fonts, synthetic fixtures, and a reviewed font/PDF fidelity spike with regression tests. Capacity and cancellation benchmarking is in progress; Phase 0 is not yet signed off. The rendered page is a static setup screen; authentication and certificate-generation workflows are not implemented yet.
 
 ## Requirements
 
@@ -59,24 +59,28 @@ Prettier uses `.prettierrc.json`: two-space indentation (`tabWidth: 2`, `useTabs
 
 `vite.config.ts` configures Vitest with jsdom and the same `@/` alias as the application. `tests/setup.ts` installs jest-dom matchers and cleans up rendered components after each test. Import `describe`, `it`, and `expect` from `vitest` explicitly; globals are not enabled. Focused tests live beside their source as `.test.ts` / `.test.tsx`; root tooling tests use `.test.js` and may select the Node environment. Browser E2E tooling remains deferred.
 
-The persistent suite in `eslint.config.test.js` lints synthetic source through the real ESLint configuration to guard against alias/relative boundary bypasses, type imports, and re-exports while preserving same-feature/shared imports and application composition. Add component tests when observable behavior warrants them; the static starter screen does not need a smoke test. See [AGENTS.md](AGENTS.md) for the testing policy.
+The persistent suite in `eslint.config.test.js` lints synthetic source through the real ESLint configuration to guard against alias/relative boundary bypasses, type imports, and re-exports while preserving same-feature/shared imports and application composition. The normal test command also runs fixture-integrity, font-URL, and fidelity checks, including shaped PDF text mapping and shallow-area fitting. Add component tests when observable behavior warrants them; the static starter screen does not need a smoke test. See [AGENTS.md](AGENTS.md) for the testing policy.
+
+GitHub Actions runs formatting, lint, build (including type checking), and tests on pull requests and pushes to `main`. Hosted CI results must be checked on the PR; local passes alone do not satisfy the Phase 0 gate.
 
 ## Project organization
 
-| Location                     | Responsibility                                      |
-| ---------------------------- | --------------------------------------------------- |
-| `src/app/`                   | Application shell and eventual provider composition |
-| `src/features/auth/`         | Reserved for organizer authentication               |
-| `src/features/certificates/` | Reserved for certificate UI, state, and processing  |
-| `src/components/ui/`         | Shared domain-independent UI                        |
-| `src/lib/`                   | Application integrations                            |
-| `public/fonts/`              | Future curated font assets and licenses             |
-| `tests/e2e/`                 | Future browser workflow checks                      |
-| `tests/fixtures/`            | Synthetic test inputs only                          |
+| Location                     | Responsibility                                       |
+| ---------------------------- | ---------------------------------------------------- |
+| `src/app/`                   | Application shell and eventual provider composition  |
+| `src/features/auth/`         | Reserved for organizer authentication                |
+| `src/features/certificates/` | Reserved for certificate UI, state, and processing   |
+| `src/components/ui/`         | Shared domain-independent UI                         |
+| `src/lib/`                   | Application integrations                             |
+| `public/fonts/`              | Self-hosted Inter and curated fonts with OFL notices |
+| `tests/e2e/`                 | Future browser workflow checks                       |
+| `tests/fixtures/`            | Synthetic test inputs only                           |
 
 Empty directories contain `.gitkeep` so Git retains the skeleton. Remove each marker when actual files occupy that directory. No placeholder providers, certificate functions, or fake integration modules have been created.
 
 The Phase 0 fixture documentation describes the synthetic CSV and image inputs, their regeneration commands, and the fixture integrity check. [Synthetic certificate fixtures](tests/fixtures/README.md)
+
+The [P0-6 fidelity report](docs/p0-6-fidelity.md) documents reproducible browser/PDF comparisons, the approved font repertoire exception, and rendering limitations. Scratch tools under `spikes/` are excluded from the normal production entry point. They are technical validation, not the certificate-generation application. Real organizer Canva exports and broader browser/reference-device validation remain outstanding.
 
 ## Deferred work
 
@@ -86,4 +90,7 @@ Supabase SDK/configuration, routing, UI libraries, browser E2E tooling, and CSV 
 
 - [Product requirements](docs/PRD.md)
 - [Project structure and naming](docs/project-structure.md)
+- [Development roadmap and Phase 0 tracking](docs/development-plan.md)
+- [UI design](docs/DESIGN.md)
+- [Authentication and database boundary](docs/supabase-auth.md)
 - [Setup implementation plan](docs/superpowers/plans/2026-11-30-initialize-app.md)
