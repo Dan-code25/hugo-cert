@@ -1,0 +1,300 @@
+{
+  "startedUtc": "2026-12-01T12:25:40.836Z",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "node": "v22.18.0",
+  "host": {
+    "os": "Windows 11 Pro",
+    "release": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+    "logicalCpus": 8,
+    "ramBytes": 17015463936
+  },
+  "runs": [
+    {
+      "spec": "worker:png:500:cancel-packaging",
+      "freeDiskBytes": 26105937920,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/158.0.8127.37",
+        "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "jsVersion": "15.8.62.31"
+      },
+      "storage": {
+        "quota": 10737418240,
+        "usage": 0,
+        "usageDetails": {}
+      },
+      "page": {
+        "format": "png",
+        "count": 500,
+        "engine": "worker",
+        "scenario": "cancel-packaging",
+        "outcome": "canceled",
+        "error": {
+          "name": "AbortError",
+          "message": "signal is aborted without reason"
+        },
+        "cancellation": {
+          "clickToAckMs": 446.79999999701977,
+          "dueToAckMs": 447.20000000298023,
+          "timerDelayMs": 0.4000000059604645
+        },
+        "phases": {
+          "preparing": {
+            "count": 0,
+            "bytes": 0
+          },
+          "generation": {
+            "count": 500,
+            "bytes": 2499358201
+          },
+          "packaging": {
+            "count": 10,
+            "bytes": 49987109
+          }
+        },
+        "ui": {
+          "stages": {
+            "idle": {
+              "frames": 36,
+              "maxFrameGapMs": 8.400000000000091,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 18,
+              "maxTimerGapMs": 17.299999997019768
+            },
+            "preparing": {
+              "frames": 772,
+              "maxFrameGapMs": 8.700000000000273,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 401,
+              "maxTimerGapMs": 17.600000008940697
+            },
+            "generation": {
+              "frames": 3173,
+              "maxFrameGapMs": 9,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 1652,
+              "maxTimerGapMs": 29.099999994039536
+            },
+            "packaging": {
+              "frames": 146,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 76,
+              "maxTimerGapMs": 17.799999997019768
+            },
+            "cleanup": {
+              "frames": 53,
+              "maxFrameGapMs": 8.599999999998545,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 28,
+              "maxTimerGapMs": 17.100000008940697
+            }
+          },
+          "phaseMarkers": [
+            {
+              "phase": "preparing",
+              "atMs": 1836.7999999970198
+            },
+            {
+              "phase": "generation",
+              "atMs": 8264.70000000298
+            },
+            {
+              "phase": "packaging",
+              "atMs": 34690.39999999106
+            },
+            {
+              "phase": "cleanup",
+              "atMs": 35910.89999999106
+            }
+          ],
+          "longTasks": []
+        },
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "visibility": "visible",
+        "inputPreserved": true,
+        "inputEditable": true,
+        "downloadOffered": false,
+        "cleaned": true
+      },
+      "memorySamples": [
+        {
+          "atMs": 0,
+          "workingSet": 654888960,
+          "privateBytes": 333975552,
+          "processCount": 10,
+          "freePhysicalBytes": 2837647360
+        },
+        {
+          "atMs": 685,
+          "workingSet": 723447808,
+          "privateBytes": 418103296,
+          "processCount": 10,
+          "freePhysicalBytes": 2699276288
+        },
+        {
+          "atMs": 1962,
+          "workingSet": 787849216,
+          "privateBytes": 455573504,
+          "processCount": 10,
+          "freePhysicalBytes": 2705416192
+        },
+        {
+          "atMs": 3593,
+          "workingSet": 791085056,
+          "privateBytes": 459583488,
+          "processCount": 10,
+          "freePhysicalBytes": 2720972800
+        },
+        {
+          "atMs": 4788,
+          "workingSet": 792801280,
+          "privateBytes": 461357056,
+          "processCount": 10,
+          "freePhysicalBytes": 2721775616
+        },
+        {
+          "atMs": 5923,
+          "workingSet": 752685056,
+          "privateBytes": 419799040,
+          "processCount": 10,
+          "freePhysicalBytes": 2618503168
+        },
+        {
+          "atMs": 7317,
+          "workingSet": 868352000,
+          "privateBytes": 538030080,
+          "processCount": 10,
+          "freePhysicalBytes": 2502791168
+        },
+        {
+          "atMs": 8787,
+          "workingSet": 941596672,
+          "privateBytes": 605335552,
+          "processCount": 10,
+          "freePhysicalBytes": 2374086656
+        },
+        {
+          "atMs": 10347,
+          "workingSet": 892604416,
+          "privateBytes": 553951232,
+          "processCount": 10,
+          "freePhysicalBytes": 2317533184
+        },
+        {
+          "atMs": 11967,
+          "workingSet": 889593856,
+          "privateBytes": 544591872,
+          "processCount": 10,
+          "freePhysicalBytes": 2339074048
+        },
+        {
+          "atMs": 13652,
+          "workingSet": 956850176,
+          "privateBytes": 617857024,
+          "processCount": 10,
+          "freePhysicalBytes": 2337206272
+        },
+        {
+          "atMs": 15463,
+          "workingSet": 916463616,
+          "privateBytes": 570150912,
+          "processCount": 10,
+          "freePhysicalBytes": 2266591232
+        },
+        {
+          "atMs": 17293,
+          "workingSet": 980983808,
+          "privateBytes": 635924480,
+          "processCount": 10,
+          "freePhysicalBytes": 2344648704
+        },
+        {
+          "atMs": 19344,
+          "workingSet": 947093504,
+          "privateBytes": 602263552,
+          "processCount": 10,
+          "freePhysicalBytes": 2288492544
+        },
+        {
+          "atMs": 20869,
+          "workingSet": 1002512384,
+          "privateBytes": 652701696,
+          "processCount": 10,
+          "freePhysicalBytes": 2332827648
+        },
+        {
+          "atMs": 22460,
+          "workingSet": 942411776,
+          "privateBytes": 598650880,
+          "processCount": 10,
+          "freePhysicalBytes": 2317328384
+        },
+        {
+          "atMs": 24035,
+          "workingSet": 942161920,
+          "privateBytes": 593752064,
+          "processCount": 10,
+          "freePhysicalBytes": 2379497472
+        },
+        {
+          "atMs": 25646,
+          "workingSet": 957538304,
+          "privateBytes": 611311616,
+          "processCount": 10,
+          "freePhysicalBytes": 2346692608
+        },
+        {
+          "atMs": 27319,
+          "workingSet": 898179072,
+          "privateBytes": 557244416,
+          "processCount": 10,
+          "freePhysicalBytes": 2344452096
+        },
+        {
+          "atMs": 29297,
+          "workingSet": 776630272,
+          "privateBytes": 486998016,
+          "processCount": 7,
+          "freePhysicalBytes": 2406653952
+        },
+        {
+          "atMs": 30955,
+          "workingSet": 821547008,
+          "privateBytes": 537022464,
+          "processCount": 7,
+          "freePhysicalBytes": 2476965888
+        },
+        {
+          "atMs": 32414,
+          "workingSet": 778469376,
+          "privateBytes": 492363776,
+          "processCount": 7,
+          "freePhysicalBytes": 2397315072
+        },
+        {
+          "atMs": 34119,
+          "workingSet": 729587712,
+          "privateBytes": 441257984,
+          "processCount": 7,
+          "freePhysicalBytes": 2474745856
+        },
+        {
+          "atMs": 35482,
+          "workingSet": 677011456,
+          "privateBytes": 385863680,
+          "processCount": 7,
+          "freePhysicalBytes": 2754797568
+        }
+      ],
+      "abortTrace": {
+        "clickedAtMs": 35907.79999999702,
+        "removeStartedAtMs": 35911.09999999404,
+        "removeFinishedAtMs": 36353.39999999106
+      },
+      "cancelWithin250ms": false
+    }
+  ]
+}

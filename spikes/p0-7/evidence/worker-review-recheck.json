@@ -1,0 +1,915 @@
+{
+  "startedUtc": "2026-12-01T12:36:48.917Z",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "node": "v22.18.0",
+  "host": {
+    "os": "Windows 11 Pro",
+    "release": "10.0.26300",
+    "cpu": "Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz",
+    "logicalCpus": 8,
+    "ramBytes": 17015463936
+  },
+  "runs": [
+    {
+      "spec": "worker:jpg:100:fidelity",
+      "freeDiskBytes": 25722408960,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/158.0.8127.37",
+        "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "jsVersion": "15.8.62.31"
+      },
+      "storage": {
+        "quota": 10737418240,
+        "usage": 0,
+        "usageDetails": {}
+      },
+      "page": {
+        "format": "jpg",
+        "count": 100,
+        "engine": "worker",
+        "scenario": "fidelity",
+        "outcome": "complete",
+        "measures": {
+          "preparingMs": 539,
+          "generationMs": 4212.9000000059605,
+          "packagingMs": 7047.29999999702,
+          "totalMs": 11799.20000000298,
+          "pdfBytes": 238564021,
+          "minPdfBytes": 2383596,
+          "maxPdfBytes": 2387991,
+          "maxPdfMs": 86.79999999701977,
+          "zipBytes": 238579265,
+          "artwork": {
+            "width": 2480,
+            "height": 3508,
+            "bytes": 2378216
+          },
+          "fontSha256": "c72a925082ba55885e7b4ead25d34a3c91fa44edda72a16a3a2983fc7fa7cef3",
+          "shrunk": [
+            {
+              "row": 3,
+              "size": 12
+            }
+          ]
+        },
+        "phases": {
+          "preparing": {
+            "count": 0,
+            "bytes": 0,
+            "milestone": "embed"
+          },
+          "generation": {
+            "count": 100,
+            "bytes": 238564021
+          },
+          "packaging": {
+            "count": 100,
+            "bytes": 238571632
+          }
+        },
+        "ui": {
+          "stages": {
+            "idle": {
+              "frames": 54,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 27,
+              "maxTimerGapMs": 17.5
+            },
+            "preparing": {
+              "frames": 65,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 34,
+              "maxTimerGapMs": 17.900000005960464
+            },
+            "generation": {
+              "frames": 506,
+              "maxFrameGapMs": 11.300000000000182,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 263,
+              "maxTimerGapMs": 18.899999991059303
+            },
+            "packaging": {
+              "frames": 846,
+              "maxFrameGapMs": 9.300000000001091,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 441,
+              "maxTimerGapMs": 28.5
+            }
+          },
+          "phaseMarkers": [
+            {
+              "phase": "preparing",
+              "atMs": 3711.2999999970198
+            },
+            {
+              "phase": "generation",
+              "atMs": 4249.9000000059605
+            },
+            {
+              "phase": "packaging",
+              "atMs": 8462.90000000596
+            }
+          ],
+          "longTasks": []
+        },
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "visibility": "visible",
+        "inputPreserved": true,
+        "inputEditable": false,
+        "downloadOffered": true,
+        "cleaned": false
+      },
+      "memorySamples": [
+        {
+          "atMs": 0,
+          "workingSet": 634171392,
+          "privateBytes": 328876032,
+          "processCount": 10,
+          "freePhysicalBytes": 2259156992
+        },
+        {
+          "atMs": 1684,
+          "workingSet": 704630784,
+          "privateBytes": 386863104,
+          "processCount": 10,
+          "freePhysicalBytes": 2159874048
+        },
+        {
+          "atMs": 3710,
+          "workingSet": 759046144,
+          "privateBytes": 456065024,
+          "processCount": 9,
+          "freePhysicalBytes": 2025693184
+        },
+        {
+          "atMs": 6006,
+          "workingSet": 785842176,
+          "privateBytes": 460718080,
+          "processCount": 10,
+          "freePhysicalBytes": 1944936448
+        },
+        {
+          "atMs": 7699,
+          "workingSet": 750182400,
+          "privateBytes": 418516992,
+          "processCount": 10,
+          "freePhysicalBytes": 2258145280
+        },
+        {
+          "atMs": 9946,
+          "workingSet": 767197184,
+          "privateBytes": 432574464,
+          "processCount": 10,
+          "freePhysicalBytes": 2280128512
+        },
+        {
+          "atMs": 12183,
+          "workingSet": 758497280,
+          "privateBytes": 426037248,
+          "processCount": 10,
+          "freePhysicalBytes": 2330021888
+        },
+        {
+          "atMs": 13892,
+          "workingSet": 734588928,
+          "privateBytes": 390180864,
+          "processCount": 10,
+          "freePhysicalBytes": 2367959040
+        }
+      ],
+      "suggestedFilename": "certificates_2026-12-01.zip",
+      "downloadedBytes": 238579265,
+      "cleaned": true,
+      "integrity": {
+        "verifiedEntries": 100,
+        "compressionMethod": 0,
+        "crcChecked": 100,
+        "singlePagesChecked": 100,
+        "actualTextChecked": 100,
+        "toUnicodeExtractionChecked": 100,
+        "artworkChecked": 100,
+        "artworkSha256": "661393775717f828f2df3a40e129902c3ded4a58649b121207585d5acace72d5",
+        "archiveSha256": "3059dbb4cb9419b2bd645d191ee5e8b96eaa4323b5b1618e16cd98ccd19378a4",
+        "firstSix": [
+          "001_Sample_Piña_Ñandú_José.pdf",
+          "002_Sample_Accented_Name.pdf",
+          "003_Sample_Alexandria_Valentina_Esperanza_Marisol_Paloma_Rosalinda_Catalina_Isadora_.pdf",
+          "004_Sample_Repeat.pdf",
+          "005_Sample_Repeat.pdf",
+          "007_Sofia_Flores_Clifford.pdf"
+        ],
+        "last": "101_Sample_Participant_100.pdf"
+      }
+    },
+    {
+      "spec": "worker:png:500:cancel-preparing",
+      "freeDiskBytes": 25736925184,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/158.0.8127.37",
+        "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "jsVersion": "15.8.62.31"
+      },
+      "storage": {
+        "quota": 10737418240,
+        "usage": 0,
+        "usageDetails": {}
+      },
+      "page": {
+        "format": "png",
+        "count": 500,
+        "engine": "worker",
+        "scenario": "cancel-preparing",
+        "outcome": "canceled",
+        "error": {
+          "name": "AbortError",
+          "message": "signal is aborted without reason"
+        },
+        "cancellation": {
+          "phaseAtClick": "preparing",
+          "clickToAckMs": 0.5,
+          "dueToAckMs": 1.1000000089406967,
+          "timerDelayMs": 0.6000000089406967
+        },
+        "cleanupMs": 4.5,
+        "phases": {
+          "preparing": {
+            "count": 0,
+            "bytes": 0,
+            "milestone": "embed"
+          }
+        },
+        "ui": {
+          "stages": {
+            "idle": {
+              "frames": 58,
+              "maxFrameGapMs": 8.400000000000091,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 29,
+              "maxTimerGapMs": 17.599999994039536
+            },
+            "preparing": {
+              "frames": 21,
+              "maxFrameGapMs": 8.599999999999909,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 11,
+              "maxTimerGapMs": 17.200000002980232
+            },
+            "cleanup": {
+              "frames": 1,
+              "maxFrameGapMs": 8.400000000000091,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 0,
+              "maxTimerGapMs": 0
+            }
+          },
+          "phaseMarkers": [
+            {
+              "phase": "preparing",
+              "atMs": 2312.5999999940395
+            },
+            {
+              "phase": "cleanup",
+              "atMs": 2492.4000000059605
+            }
+          ],
+          "longTasks": []
+        },
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "visibility": "visible",
+        "inputPreserved": true,
+        "inputEditable": true,
+        "downloadOffered": false,
+        "cleaned": true
+      },
+      "memorySamples": [
+        {
+          "atMs": 0,
+          "workingSet": 659259392,
+          "privateBytes": 342880256,
+          "processCount": 10,
+          "freePhysicalBytes": 2610036736
+        },
+        {
+          "atMs": 861,
+          "workingSet": 714440704,
+          "privateBytes": 424710144,
+          "processCount": 10,
+          "freePhysicalBytes": 2507726848
+        }
+      ],
+      "cancelWithin250ms": true
+    },
+    {
+      "spec": "worker:png:500:cancel-generation",
+      "freeDiskBytes": 25735348224,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/158.0.8127.37",
+        "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "jsVersion": "15.8.62.31"
+      },
+      "storage": {
+        "quota": 10737418240,
+        "usage": 0,
+        "usageDetails": {}
+      },
+      "page": {
+        "format": "png",
+        "count": 500,
+        "engine": "worker",
+        "scenario": "cancel-generation",
+        "outcome": "canceled",
+        "error": {
+          "name": "AbortError",
+          "message": "signal is aborted without reason"
+        },
+        "cancellation": {
+          "phaseAtClick": "generation",
+          "clickToAckMs": 42.5,
+          "dueToAckMs": 44.400000005960464,
+          "timerDelayMs": 1.9000000059604645
+        },
+        "cleanupMs": 54.29999999701977,
+        "phases": {
+          "preparing": {
+            "count": 0,
+            "bytes": 0,
+            "milestone": "embed"
+          },
+          "generation": {
+            "count": 11,
+            "bytes": 54984808
+          }
+        },
+        "ui": {
+          "stages": {
+            "idle": {
+              "frames": 48,
+              "maxFrameGapMs": 8.400000000000091,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 24,
+              "maxTimerGapMs": 17.100000008940697
+            },
+            "preparing": {
+              "frames": 1140,
+              "maxFrameGapMs": 16.600000000000364,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 597,
+              "maxTimerGapMs": 25.900000005960464
+            },
+            "generation": {
+              "frames": 79,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 41,
+              "maxTimerGapMs": 22
+            },
+            "cleanup": {
+              "frames": 7,
+              "maxFrameGapMs": 8.399999999999636,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 4,
+              "maxTimerGapMs": 17.299999997019768
+            }
+          },
+          "phaseMarkers": [
+            {
+              "phase": "preparing",
+              "atMs": 2731.7000000029802
+            },
+            {
+              "phase": "generation",
+              "atMs": 12279.70000000298
+            },
+            {
+              "phase": "cleanup",
+              "atMs": 12943.90000000596
+            }
+          ],
+          "longTasks": []
+        },
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "visibility": "visible",
+        "inputPreserved": true,
+        "inputEditable": true,
+        "downloadOffered": false,
+        "cleaned": true
+      },
+      "memorySamples": [
+        {
+          "atMs": 0,
+          "workingSet": 649854976,
+          "privateBytes": 333598720,
+          "processCount": 10,
+          "freePhysicalBytes": 2536472576
+        },
+        {
+          "atMs": 1092,
+          "workingSet": 727355392,
+          "privateBytes": 420384768,
+          "processCount": 10,
+          "freePhysicalBytes": 2407776256
+        },
+        {
+          "atMs": 3029,
+          "workingSet": 756662272,
+          "privateBytes": 445100032,
+          "processCount": 9,
+          "freePhysicalBytes": 2431795200
+        },
+        {
+          "atMs": 5353,
+          "workingSet": 788914176,
+          "privateBytes": 461897728,
+          "processCount": 10,
+          "freePhysicalBytes": 2449182720
+        },
+        {
+          "atMs": 6761,
+          "workingSet": 790548480,
+          "privateBytes": 463474688,
+          "processCount": 10,
+          "freePhysicalBytes": 2357121024
+        },
+        {
+          "atMs": 8619,
+          "workingSet": 792395776,
+          "privateBytes": 464785408,
+          "processCount": 10,
+          "freePhysicalBytes": 2368389120
+        },
+        {
+          "atMs": 9973,
+          "workingSet": 773574656,
+          "privateBytes": 443244544,
+          "processCount": 10,
+          "freePhysicalBytes": 2413113344
+        },
+        {
+          "atMs": 11222,
+          "workingSet": 797749248,
+          "privateBytes": 454819840,
+          "processCount": 10,
+          "freePhysicalBytes": 2428805120
+        }
+      ],
+      "cancelWithin250ms": true
+    },
+    {
+      "spec": "worker:png:500:cancel-packaging",
+      "freeDiskBytes": 25735315456,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/158.0.8127.37",
+        "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "jsVersion": "15.8.62.31"
+      },
+      "storage": {
+        "quota": 10737418240,
+        "usage": 0,
+        "usageDetails": {}
+      },
+      "page": {
+        "format": "png",
+        "count": 500,
+        "engine": "worker",
+        "scenario": "cancel-packaging",
+        "outcome": "canceled",
+        "error": {
+          "name": "AbortError",
+          "message": "signal is aborted without reason"
+        },
+        "cancellation": {
+          "phaseAtClick": "packaging",
+          "clickToAckMs": 7.800000011920929,
+          "dueToAckMs": 10.100000008940697,
+          "timerDelayMs": 2.2999999970197678
+        },
+        "cleanupMs": 533.9000000059605,
+        "phases": {
+          "preparing": {
+            "count": 0,
+            "bytes": 0,
+            "milestone": "embed"
+          },
+          "generation": {
+            "count": 500,
+            "bytes": 2499358297
+          },
+          "packaging": {
+            "count": 10,
+            "bytes": 49987113
+          }
+        },
+        "ui": {
+          "stages": {
+            "idle": {
+              "frames": 40,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 20,
+              "maxTimerGapMs": 17.099999994039536
+            },
+            "preparing": {
+              "frames": 971,
+              "maxFrameGapMs": 16.599999999999454,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 506,
+              "maxTimerGapMs": 22.80000001192093
+            },
+            "generation": {
+              "frames": 3520,
+              "maxFrameGapMs": 16.599999999998545,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 1836,
+              "maxTimerGapMs": 25.099999994039536
+            },
+            "packaging": {
+              "frames": 180,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 94,
+              "maxTimerGapMs": 17.700000002980232
+            },
+            "cleanup": {
+              "frames": 65,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 34,
+              "maxTimerGapMs": 18.700000002980232
+            }
+          },
+          "phaseMarkers": [
+            {
+              "phase": "preparing",
+              "atMs": 1868.4000000059605
+            },
+            {
+              "phase": "generation",
+              "atMs": 9965.70000000298
+            },
+            {
+              "phase": "packaging",
+              "atMs": 39348
+            },
+            {
+              "phase": "cleanup",
+              "atMs": 40848
+            }
+          ],
+          "longTasks": []
+        },
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "visibility": "visible",
+        "inputPreserved": true,
+        "inputEditable": true,
+        "downloadOffered": false,
+        "cleaned": true
+      },
+      "memorySamples": [
+        {
+          "atMs": 0,
+          "workingSet": 653008896,
+          "privateBytes": 335798272,
+          "processCount": 10,
+          "freePhysicalBytes": 2698039296
+        },
+        {
+          "atMs": 769,
+          "workingSet": 723599360,
+          "privateBytes": 422363136,
+          "processCount": 10,
+          "freePhysicalBytes": 2573275136
+        },
+        {
+          "atMs": 2128,
+          "workingSet": 789819392,
+          "privateBytes": 459014144,
+          "processCount": 10,
+          "freePhysicalBytes": 2545381376
+        },
+        {
+          "atMs": 3851,
+          "workingSet": 797331456,
+          "privateBytes": 467197952,
+          "processCount": 10,
+          "freePhysicalBytes": 2558640128
+        },
+        {
+          "atMs": 5215,
+          "workingSet": 798863360,
+          "privateBytes": 468615168,
+          "processCount": 10,
+          "freePhysicalBytes": 2553311232
+        },
+        {
+          "atMs": 6454,
+          "workingSet": 800243712,
+          "privateBytes": 469983232,
+          "processCount": 10,
+          "freePhysicalBytes": 2553577472
+        },
+        {
+          "atMs": 7756,
+          "workingSet": 780292096,
+          "privateBytes": 447787008,
+          "processCount": 10,
+          "freePhysicalBytes": 2547826688
+        },
+        {
+          "atMs": 9056,
+          "workingSet": 910491648,
+          "privateBytes": 578228224,
+          "processCount": 10,
+          "freePhysicalBytes": 2421112832
+        },
+        {
+          "atMs": 10523,
+          "workingSet": 899395584,
+          "privateBytes": 563494912,
+          "processCount": 10,
+          "freePhysicalBytes": 2227871744
+        },
+        {
+          "atMs": 12220,
+          "workingSet": 906047488,
+          "privateBytes": 570114048,
+          "processCount": 10,
+          "freePhysicalBytes": 2172579840
+        },
+        {
+          "atMs": 14030,
+          "workingSet": 921030656,
+          "privateBytes": 576008192,
+          "processCount": 10,
+          "freePhysicalBytes": 2198638592
+        },
+        {
+          "atMs": 15709,
+          "workingSet": 936542208,
+          "privateBytes": 594817024,
+          "processCount": 10,
+          "freePhysicalBytes": 2180841472
+        },
+        {
+          "atMs": 17429,
+          "workingSet": 971763712,
+          "privateBytes": 631832576,
+          "processCount": 10,
+          "freePhysicalBytes": 2144714752
+        },
+        {
+          "atMs": 19118,
+          "workingSet": 911851520,
+          "privateBytes": 566636544,
+          "processCount": 10,
+          "freePhysicalBytes": 2150805504
+        },
+        {
+          "atMs": 20890,
+          "workingSet": 933756928,
+          "privateBytes": 593547264,
+          "processCount": 10,
+          "freePhysicalBytes": 2169561088
+        },
+        {
+          "atMs": 22454,
+          "workingSet": 960385024,
+          "privateBytes": 624861184,
+          "processCount": 10,
+          "freePhysicalBytes": 2125312000
+        },
+        {
+          "atMs": 23892,
+          "workingSet": 988073984,
+          "privateBytes": 645386240,
+          "processCount": 10,
+          "freePhysicalBytes": 2108383232
+        },
+        {
+          "atMs": 25305,
+          "workingSet": 998436864,
+          "privateBytes": 661417984,
+          "processCount": 10,
+          "freePhysicalBytes": 2098135040
+        },
+        {
+          "atMs": 26711,
+          "workingSet": 1006825472,
+          "privateBytes": 666816512,
+          "processCount": 10,
+          "freePhysicalBytes": 2215714816
+        },
+        {
+          "atMs": 28235,
+          "workingSet": 940134400,
+          "privateBytes": 596934656,
+          "processCount": 10,
+          "freePhysicalBytes": 2187345920
+        },
+        {
+          "atMs": 29686,
+          "workingSet": 825995264,
+          "privateBytes": 540143616,
+          "processCount": 7,
+          "freePhysicalBytes": 2241196032
+        },
+        {
+          "atMs": 31222,
+          "workingSet": 847298560,
+          "privateBytes": 554381312,
+          "processCount": 7,
+          "freePhysicalBytes": 2351476736
+        },
+        {
+          "atMs": 32701,
+          "workingSet": 879800320,
+          "privateBytes": 586788864,
+          "processCount": 7,
+          "freePhysicalBytes": 2302881792
+        },
+        {
+          "atMs": 34448,
+          "workingSet": 869957632,
+          "privateBytes": 577163264,
+          "processCount": 7,
+          "freePhysicalBytes": 2301759488
+        },
+        {
+          "atMs": 36159,
+          "workingSet": 820830208,
+          "privateBytes": 529698816,
+          "processCount": 7,
+          "freePhysicalBytes": 2220957696
+        },
+        {
+          "atMs": 37768,
+          "workingSet": 855859200,
+          "privateBytes": 567820288,
+          "processCount": 7,
+          "freePhysicalBytes": 2226401280
+        },
+        {
+          "atMs": 39222,
+          "workingSet": 730537984,
+          "privateBytes": 438042624,
+          "processCount": 7,
+          "freePhysicalBytes": 2601185280
+        }
+      ],
+      "cancelWithin250ms": true
+    },
+    {
+      "spec": "worker:jpg:100:zip-error",
+      "freeDiskBytes": 25734545408,
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "Chrome/158.0.8127.37",
+        "revision": "@b8c2be851f62f6a394ec57955d7f31335d7cb6d4",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "jsVersion": "15.8.62.31"
+      },
+      "storage": {
+        "quota": 10737418240,
+        "usage": 0,
+        "usageDetails": {}
+      },
+      "page": {
+        "format": "jpg",
+        "count": 100,
+        "engine": "worker",
+        "scenario": "zip-error",
+        "outcome": "failed",
+        "error": {
+          "name": "Error",
+          "message": "Injected ZIP failure"
+        },
+        "cleanupMs": 64,
+        "phases": {
+          "preparing": {
+            "count": 0,
+            "bytes": 0,
+            "milestone": "embed"
+          },
+          "generation": {
+            "count": 100,
+            "bytes": 238568359
+          },
+          "packaging": {
+            "count": 10,
+            "bytes": 23856855
+          }
+        },
+        "ui": {
+          "stages": {
+            "idle": {
+              "frames": 43,
+              "maxFrameGapMs": 8.400000000000091,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 21,
+              "maxTimerGapMs": 17.599999994039536
+            },
+            "preparing": {
+              "frames": 58,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 30,
+              "maxTimerGapMs": 17.700000002980232
+            },
+            "generation": {
+              "frames": 509,
+              "maxFrameGapMs": 16.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 267,
+              "maxTimerGapMs": 23.799999997019768
+            },
+            "packaging": {
+              "frames": 79,
+              "maxFrameGapMs": 8.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 42,
+              "maxTimerGapMs": 23.799999997019768
+            },
+            "cleanup": {
+              "frames": 7,
+              "maxFrameGapMs": 16.5,
+              "frameGapsOver100Ms": 0,
+              "timerTicks": 4,
+              "maxTimerGapMs": 19.5
+            }
+          },
+          "phaseMarkers": [
+            {
+              "phase": "preparing",
+              "atMs": 2326.2000000029802
+            },
+            {
+              "phase": "generation",
+              "atMs": 2809
+            },
+            {
+              "phase": "packaging",
+              "atMs": 7084.600000008941
+            },
+            {
+              "phase": "cleanup",
+              "atMs": 7740.600000008941
+            }
+          ],
+          "longTasks": []
+        },
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "visibility": "visible",
+        "inputPreserved": true,
+        "inputEditable": true,
+        "downloadOffered": false,
+        "cleaned": true
+      },
+      "memorySamples": [
+        {
+          "atMs": 0,
+          "workingSet": 647761920,
+          "privateBytes": 333791232,
+          "processCount": 10,
+          "freePhysicalBytes": 2692902912
+        },
+        {
+          "atMs": 989,
+          "workingSet": 705683456,
+          "privateBytes": 387158016,
+          "processCount": 10,
+          "freePhysicalBytes": 2608537600
+        },
+        {
+          "atMs": 2434,
+          "workingSet": 871501824,
+          "privateBytes": 486670336,
+          "processCount": 13,
+          "freePhysicalBytes": 2386030592
+        },
+        {
+          "atMs": 4593,
+          "workingSet": 806096896,
+          "privateBytes": 479318016,
+          "processCount": 10,
+          "freePhysicalBytes": 2390171648
+        },
+        {
+          "atMs": 6365,
+          "workingSet": 725196800,
+          "privateBytes": 389132288,
+          "processCount": 10,
+          "freePhysicalBytes": 2649526272
+        }
+      ]
+    }
+  ]
+}

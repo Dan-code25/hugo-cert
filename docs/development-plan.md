@@ -188,10 +188,26 @@ All module paths below strictly follow [project-structure.md](project-structure.
 
 **Phase 0 Exit Gate (Go/No-Go):**
 
+Implementation tracking (December 1, 2026; Phase 1 remains gated):
+
+| Task | Status   | Verification / remaining gate                                                                                                                       |
+| ---- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0-1 | Complete | Previously reviewed and integrated in `7154132`                                                                                                     |
+| P0-2 | Complete | `e0d73e4`; independent approval and integrated local gates; hosted CI run 46652186843 passed on 19e8d80; final PR-head status remains authoritative |
+| P0-3 | Complete | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6               |
+| P0-4 | Complete | `9984187`; independent review approved tokens, font loading, contrast and 320px reflow                                                              |
+| P0-5 | Complete | `5f820b9`, `8de922d`, `bbd6079`; independent re-review approved fixture integrity and scoped ESLint warmup; combined suite passes 54 tests          |
+| P0-6 | Complete | `1fff88c`, `e0f5510`, `47f02a5`; corrected renderer and supplied Canva JPEG addendum independently approved; 100 tests pass                         |
+| P0-7 | Complete | `918571f`, `26ba728`; approved 100/500 synthetic archives, worker decision and cancellation; hosted CI passed; release limits documented            |
+
+The following exit criteria remain the authority; task progress does not imply Phase 0 approval:
+
 - `npm run format:check`, `npm run lint`, `npm run build`, and `npm run test` pass locally and in CI.
 - All 5 curated certificate fonts pass license audit, PDF embedding, Latin-Extended/`ñ` glyph checks, and missing-glyph detection.
 - Preview-to-PDF layout comparison shows consistent alignment and shrinking without silent wrapping/truncation.
 - 500-certificate spike succeeds without crashing the tab, with a recorded decision on whether Phase 3 uses main-thread chunking or a Web Worker.
+
+**Owner-approved font exception (December 1, 2026):** Keep Montserrat, Open Sans, Playfair Display, Lora, and Great Vibes. Full Latin Extended-A coverage is not required for every family: Lora lacks `ĸ` (U+0138), and Great Vibes lacks `ŉ` (U+0149) and `ſ` (U+017F). The owner approved retaining these fonts with explicit missing-glyph blocking and organizer selection of another supported font. This exception changes only the repertoire gate; license, embedding, `ñ`/`Ñ`, fidelity, and deterministic missing-glyph checks remain required. Never substitute unsupported characters, truncate names, or omit participants. The audited Dancing Script fallback does not resolve full coverage and is not being substituted.
 
 ---
 
@@ -392,3 +408,5 @@ All planning decisions below were interactively reviewed and approved by the pro
 | **Q13**  | Latest stable Chrome & Edge (+ Firefox smoke check), recorded reference laptop 100/500-cert benchmark, and full production Supabase/SMTP ops verification (`AC-13`)                                                                       |
 
 > **Scope note:** Approval of this roadmap authorizes planning documentation only. Installing dependencies, provisioning external Supabase/hosting infrastructure, and writing application code proceed phase by phase with explicit agreement per [AGENTS.md](../AGENTS.md).
+
+Subsequent authorization: the owner requested implementation of all remaining Phase 0 tasks, independent Worker → Reviewer → Fix → Re-review gates, final integration verification, and preparation of a PR targeting `main`. Phase 1 and merging into `main` still require explicit approval. On December 1, 2026, the owner approved the font repertoire exception recorded in the Phase 0 exit gate above. GPT workers are capped at GPT-6.2 Sol with high effort; Gemini performs independent reviews. Worker commit messages use `type(scope): message`.
