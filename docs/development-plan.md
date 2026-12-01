@@ -188,6 +188,20 @@ All module paths below strictly follow [project-structure.md](project-structure.
 
 **Phase 0 Exit Gate (Go/No-Go):**
 
+Implementation tracking (December 1, 2026; Phase 1 remains gated):
+
+| Task | Status                            | Verification / remaining gate                                                                                                         |
+| ---- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| P0-1 | Complete                          | Previously reviewed and integrated in `7154132`                                                                                       |
+| P0-2 | Implemented; reviewed; integrated | `e0d73e4`; local Windows/Linux gates verified; GitHub-hosted CI pending                                                               |
+| P0-3 | Complete                          | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6 |
+| P0-4 | In progress                       | GPT worker implementing tokens after P0-3 approval                                                                                    |
+| P0-5 | Fixes in progress                 | Initial independent review requires stronger fixture integrity checks; re-review pending                                              |
+| P0-6 | Pending                           | Requires approved P0-3 and P0-5                                                                                                       |
+| P0-7 | Pending                           | Requires P0-5 and P0-6; benchmark evidence and concurrency decision pending                                                           |
+
+The following exit criteria remain the authority; task progress does not imply Phase 0 approval:
+
 - `npm run format:check`, `npm run lint`, `npm run build`, and `npm run test` pass locally and in CI.
 - All 5 curated certificate fonts pass license audit, PDF embedding, Latin-Extended/`ñ` glyph checks, and missing-glyph detection.
 - Preview-to-PDF layout comparison shows consistent alignment and shrinking without silent wrapping/truncation.
