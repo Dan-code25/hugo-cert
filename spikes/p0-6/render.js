@@ -1,19 +1,10 @@
 /* global document, window, fetch, createImageBitmap, URL, Blob, crypto */
-import fontkit from "@pdf-lib/fontkit";
-import {
-  PDFDocument,
-  PDFHexString,
-  beginText,
-  endText,
-  setFillingRgbColor,
-  setFontAndSize,
-  setTextMatrix,
-  showText,
-} from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
 import { CERTIFICATE_FONTS } from "@/features/certificates/fonts";
 import { CERTIFICATE_LIMITS as limits } from "@/features/certificates/certificate-limits";
 import { acceptsAspect, acceptsImage, checkBounds } from "./bounds.js";
-import { contain, fit, pt, sample } from "./probe.js";
+import { contain, fit, openFace, pt, sample, shapeName } from "./probe.js";
+import { drawShapedName, finishNameFont } from "./pdf.js";
 
 const latinBlocks = [
   [0x100, 0x17f], // Latin Extended-A
@@ -34,6 +25,15 @@ const templates = [
     w: limits.a4ShortSideMm,
     h: limits.a4LongSideMm,
   },
+];
+
+const complexCases = [
+  ["great-vibes400", "Nguyễn Thị Ánh"],
+  ["great-vibes400", "Sofia Flores-Clifford"],
+  ["great-vibes400", "Pen\u0303a"],
+  ["lora400", "Nguye\u0302\u0303n"],
+  ["playfair-display400", "Sofia Flores-Clifford"],
+  ["playfair-display400", "Sofia Soﬁa Ava Vera"],
 ];
 
 async function localBlob(url) {
@@ -65,7 +65,7 @@ async function loadFaces(pdf) {
       const [loaded] = await document.fonts.load(`24pt ${cssName}`, sample);
       if (loaded?.status !== "loaded")
         throw new Error(`Font failed to load: ${cssName}`);
-      const font = fontkit.create(bytes);
+      const font = openFace(bytes);
       const latinCoverage = latinBlocks.map(
         ([first, last]) =>
           Array.from({ length: last - first + 1 }, (_, i) => first + i).filter(
@@ -76,9 +76,11 @@ async function loadFaces(pdf) {
         cssName,
         assetUrl,
         sha256: await sha256(bytes),
+        bytes,
         latinCoverage,
         font,
-        embedded: await pdf.embedFont(bytes, { subset: false }),
+        embedded: await pdf.embedFont(bytes, { subset: true }),
+        codes: new Map(),
       });
     }
   }
@@ -112,44 +114,52 @@ async function placeTemplate(pdf, { file, format, w, h }) {
   const placement = contain(pt(w), pt(h), pixels.width, pixels.height);
   page.drawImage(image, placement);
 
-  const sheet = document.createElement("section");
-  sheet.style.cssText = `width:${w}mm;height:${h}mm`;
+  const sheet = addSheet(w, h);
   const artwork = document.createElement("img");
   artwork.alt = "";
   artwork.src = URL.createObjectURL(blob);
   await artwork.decode();
   sheet.append(artwork);
-  document.querySelector("main").append(sheet);
   return { page, sheet, pixels, sha256: await sha256(bytes) };
+}
+
+function addSheet(w, h) {
+  const sheet = document.createElement("section");
+  sheet.style.cssText = `width:${w}mm;height:${h}mm`;
+  document.querySelector("main").append(sheet);
+  return sheet;
 }
 
 function placeName(
   page,
   sheet,
-  { font, cssName, embedded, assetUrl, sha256, latinCoverage },
-  index,
-  floor,
+  face,
+  { name, index, floor, shallow = false, maxWidthMm = 220 },
 ) {
-  const selectedPt = 24;
-  const areaWidth = floor
-    ? (font.layout(sample).advanceWidth * 12.5) / font.unitsPerEm
-    : pt(220);
-  const { run, size, width } = fit(font, sample, selectedPt, areaWidth);
+  const { font, cssName, embedded, assetUrl, sha256, latinCoverage } = face;
+  const { left: leftUnits, right: rightUnits } = shapeName(font, name);
+  const floorWidth = ((rightUnits - leftUnits) * 12.5) / font.unitsPerEm;
+  const minWidth = pt(limits.minAreaWidthMm);
+  const areaWidth = floor ? Math.max(minWidth, floorWidth) : pt(maxWidthMm);
+  const selectedPt = floor && floorWidth < minWidth ? 12 : 24;
+  const areaHeight = pt(shallow ? limits.minAreaHeightMm : 18);
+  const layout = fit(font, name, selectedPt, areaWidth, areaHeight);
+  const { size, width, occupiedWidth, left, top, bottom } = layout;
   if (size !== (floor ? 12 : 24)) throw new Error(`Unexpected fit: ${cssName}`);
   const align = ["left", "center", "right"][index % 3];
   const areaX = pt(30);
-  const areaY = pt(16 + 19 * index);
-  const areaHeight = pt(18);
-  const x = areaX + (areaWidth - width) * [0, 0.5, 1][index % 3];
-  const baseline = areaY + pt(12);
+  const areaY = pt(16 + (maxWidthMm === 220 ? 19 : 18) * index);
+  const x = areaX + (areaWidth - occupiedWidth) * [0, 0.5, 1][index % 3] - left;
+  const baseline = areaY + layout.baseline;
 
   const area = document.createElement("div");
   area.className = "area";
   area.style.cssText = `left:${areaX}pt;top:${areaY}pt;width:${areaWidth}pt;height:${areaHeight}pt`;
+  if (shallow) area.style.outline = "1px solid #c0c0c0";
   const line = document.createElement("span");
   line.className = "line";
-  line.style.cssText = `font:${size}pt ${cssName};text-align:${align};top:0`;
-  const text = document.createTextNode(sample);
+  line.style.cssText = `font:${size}pt ${cssName};left:${x - areaX}pt;top:0`;
+  const text = document.createTextNode(name);
   const marker = document.createElement("i");
   line.append(text, marker);
   area.append(line);
@@ -159,35 +169,22 @@ function placeName(
   const areaRect = area.getBoundingClientRect();
   const ascent =
     (marker.getBoundingClientRect().top - areaRect.top) * pointsPerPx;
-  line.style.top = `calc(12mm - ${ascent}pt)`;
+  line.style.top = `${layout.baseline - ascent}pt`;
   const range = document.createRange();
   range.selectNodeContents(text);
   const rect = range.getBoundingClientRect();
   const origin = sheet.getBoundingClientRect();
 
-  const key = page.node.newFontDictionary(embedded.name, embedded.ref);
-  page.pushOperators(
-    beginText(),
-    setFontAndSize(key, size),
-    setFillingRgbColor(176 / 255, 0, 224 / 255),
+  const glyphs = drawShapedName(
+    page,
+    face,
+    name,
+    layout,
+    x,
+    page.getHeight() - baseline,
   );
-  // Store the shaped offsets and advances explicitly. drawText uses nominal glyph advances.
-  let pen = x;
-  const unit = size / font.unitsPerEm;
-  const glyphs = run.glyphs.map((glyph, index) => {
-    const position = run.positions[index];
-    const glyphX = pen + position.xOffset * unit;
-    const glyphY = page.getHeight() - baseline + position.yOffset * unit;
-    const cid = glyph.id.toString(16).padStart(4, "0");
-    page.pushOperators(
-      setTextMatrix(1, 0, 0, 1, glyphX, glyphY),
-      showText(PDFHexString.of(cid)),
-    );
-    pen += position.xAdvance * unit;
-    return { cid, x: glyphX, y: glyphY };
-  });
-  page.pushOperators(endText());
   return {
+    name,
     cssName,
     assetUrl,
     sha256,
@@ -202,6 +199,10 @@ function placeName(
     x,
     baseline,
     width,
+    occupiedWidth,
+    left,
+    top,
+    bottom,
     glyphs,
     lines: range.getClientRects().length,
     domArea: [
@@ -214,7 +215,7 @@ function placeName(
       (marker.getBoundingClientRect().top - origin.top) * pointsPerPx,
     domX: (rect.left - origin.left) * pointsPerPx,
     domWidth: rect.width * pointsPerPx,
-    nominalWidth: embedded.widthOfTextAtSize(sample, size),
+    nominalWidth: embedded.widthOfTextAtSize(layout.display, size),
   };
 }
 
@@ -231,17 +232,68 @@ async function run() {
   const pdf = await PDFDocument.create();
   pdf.setCreationDate(new Date(0));
   pdf.setModificationDate(new Date(0));
-  pdf.registerFontkit(fontkit);
+  pdf.registerFontkit({ create: openFace });
   const faces = await loadFaces(pdf);
   const pages = [];
   for (const [index, template] of templates.entries()) {
     const { page, sheet, pixels, sha256 } = await placeTemplate(pdf, template);
     const rows = faces.map((face, i) =>
-      placeName(page, sheet, face, i, index === 1),
+      placeName(page, sheet, face, {
+        name: sample,
+        index: i,
+        floor: index === 1,
+      }),
     );
     const { width, height } = sheet.getBoundingClientRect();
     pages.push({ ...template, pixels, sha256, domPage: [width, height], rows });
   }
+  const w = limits.a4ShortSideMm;
+  const h = 220;
+  const page = pdf.addPage([pt(w), pt(h)]);
+  const sheet = addSheet(w, h);
+  const complexFaces = complexCases.map(([cssName, name]) => ({
+    face: faces.find((face) => face.cssName === cssName),
+    name,
+  }));
+  const rows = [false, true].flatMap((floor, group) =>
+    complexFaces.map(({ face, name }, i) =>
+      placeName(page, sheet, face, {
+        name,
+        index: group * complexCases.length + i,
+        floor,
+        shallow: floor,
+        maxWidthMm: 150,
+      }),
+    ),
+  );
+  const { width, height } = sheet.getBoundingClientRect();
+  pages.push({ w, h, domPage: [width, height], rows });
+
+  const fontSizes = [];
+  for (const { face, name } of complexFaces) {
+    const layout = fit(face.font, name, 24, pt(150), pt(18));
+    const sizes = [];
+    for (const subset of [false, true]) {
+      const single = await PDFDocument.create();
+      single.registerFontkit({ create: openFace });
+      const embedded = await single.embedFont(face.bytes, { subset });
+      const page = single.addPage([pt(210), pt(100)]);
+      if (subset) {
+        const font = { embedded, codes: new Map() };
+        drawShapedName(page, font, name, layout, pt(30), pt(50));
+        await finishNameFont(font);
+      } else
+        page.drawText(name, { font: embedded, size: 24, x: pt(30), y: pt(50) });
+      sizes.push((await single.save()).length);
+    }
+    fontSizes.push({
+      face: face.cssName,
+      name,
+      full: sizes[0],
+      subset: sizes[1],
+    });
+  }
+  await Promise.all(faces.map(finishNameFont));
   const browserVersion =
     await window.navigator.userAgentData?.getHighEntropyValues([
       "fullVersionList",
@@ -252,6 +304,7 @@ async function run() {
     browserVersion: browserVersion?.fullVersionList,
     dpr: window.devicePixelRatio,
     bounds,
+    fontSizes,
     pages,
   };
   document.querySelector("output").replaceChildren(

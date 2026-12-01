@@ -20,4 +20,5 @@ export const CERTIFICATE_LIMITS = {
   undoSteps: 25,
   maxParticipants: 500,
   maxFilenameBaseChars: 80,
+  minFilenameRowDigits: 3,
 } as const;
