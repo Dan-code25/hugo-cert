@@ -207,6 +207,8 @@ The following exit criteria remain the authority; task progress does not imply P
 - Preview-to-PDF layout comparison shows consistent alignment and shrinking without silent wrapping/truncation.
 - 500-certificate spike succeeds without crashing the tab, with a recorded decision on whether Phase 3 uses main-thread chunking or a Web Worker.
 
+**Owner-approved font exception (December 1, 2026):** Keep Montserrat, Open Sans, Playfair Display, Lora, and Great Vibes. Full Latin Extended-A coverage is not required for every family: Lora lacks `ĸ` (U+0138), and Great Vibes lacks `ŉ` (U+0149) and `ſ` (U+017F). The owner approved retaining these fonts with explicit missing-glyph blocking and organizer selection of another supported font. This exception changes only the repertoire gate; license, embedding, `ñ`/`Ñ`, fidelity, and deterministic missing-glyph checks remain required. Never substitute unsupported characters, truncate names, or omit participants. The audited Dancing Script fallback does not resolve full coverage and is not being substituted.
+
 ---
 
 ### Phase 1: Authentication, App Shell & Session Lifecycle (`M1`)
@@ -406,3 +408,5 @@ All planning decisions below were interactively reviewed and approved by the pro
 | **Q13**  | Latest stable Chrome & Edge (+ Firefox smoke check), recorded reference laptop 100/500-cert benchmark, and full production Supabase/SMTP ops verification (`AC-13`)                                                                       |
 
 > **Scope note:** Approval of this roadmap authorizes planning documentation only. Installing dependencies, provisioning external Supabase/hosting infrastructure, and writing application code proceed phase by phase with explicit agreement per [AGENTS.md](../AGENTS.md).
+
+Subsequent authorization: the owner requested implementation of all remaining Phase 0 tasks, independent Worker → Reviewer → Fix → Re-review gates, final integration verification, and preparation of a PR targeting `main`. Phase 1 and merging into `main` still require explicit approval. On December 1, 2026, the owner approved the font repertoire exception recorded in the Phase 0 exit gate above. GPT workers are capped at GPT-6.2 Sol with high effort; Gemini performs independent reviews. Worker commit messages use `type(scope): message`.
