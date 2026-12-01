@@ -35,16 +35,17 @@ Open the local URL printed by Vite. No environment variables or Supabase credent
 
 ## Installed dependencies
 
-| Area       | Direct packages                                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| React      | `react`, `react-dom`                                                                                                            |
-| Icons      | `lucide-react`                                                                                                                  |
-| Build      | `vite`, `@vitejs/plugin-react`                                                                                                  |
-| Types      | `typescript`, `@types/react`, `@types/react-dom`, `@types/node`                                                                 |
-| Styling    | `tailwindcss`, `@tailwindcss/vite`                                                                                              |
-| Formatting | `prettier`                                                                                                                      |
-| Linting    | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`                                                        |
-| Testing    | `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom` |
+| Area        | Direct packages                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| React       | `react`, `react-dom`                                                                                                            |
+| Icons       | `lucide-react`                                                                                                                  |
+| PDF and ZIP | `pdf-lib`, `@pdf-lib/fontkit`, `fflate`                                                                                         |
+| Build       | `vite`, `@vitejs/plugin-react`                                                                                                  |
+| Types       | `typescript`, `@types/react`, `@types/react-dom`, `@types/node`                                                                 |
+| Styling     | `tailwindcss`, `@tailwindcss/vite`                                                                                              |
+| Formatting  | `prettier`                                                                                                                      |
+| Linting     | `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`                                                        |
+| Testing     | `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom` |
 
 Direct dependency versions are pinned in `package.json`; `package-lock.json` records the resolved dependency tree. Use npm consistently. Required transitive dependencies are installed with these packages.
 
@@ -75,9 +76,11 @@ The persistent suite in `eslint.config.test.js` lints synthetic source through t
 
 Empty directories contain `.gitkeep` so Git retains the skeleton. Remove each marker when actual files occupy that directory. No placeholder providers, certificate functions, or fake integration modules have been created.
 
+The Phase 0 fixture documentation describes the synthetic CSV and image inputs, their regeneration commands, and the fixture integrity check. [Synthetic certificate fixtures](tests/fixtures/README.md)
+
 ## Deferred work
 
-Supabase SDK/configuration, routing, UI libraries, browser E2E tooling, CSV parsing, PDF/font processing, and ZIP packaging require separate dependency planning before installation. CI (P0-2) and all other Phase 0 tasks remain deferred. No runtime certificate dependencies were added by P0-1.
+Supabase SDK/configuration, routing, UI libraries, browser E2E tooling, and CSV parsing require separate dependency planning before installation. The PDF and ZIP packages are installed for the Phase 0 spikes.
 
 ## Planning documents
 
