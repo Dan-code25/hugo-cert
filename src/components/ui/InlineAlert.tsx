@@ -4,7 +4,7 @@ import type { InlineAlertProps } from "@/components/ui/types/inline-alert.types"
 const severities = {
   info: {
     Icon: Info,
-    colors: "border-divider bg-surface-secondary text-ink",
+    colors: "border-control-border bg-surface-secondary text-ink",
   },
   success: {
     Icon: CircleCheck,
@@ -36,7 +36,9 @@ export function InlineAlert(props: InlineAlertProps) {
       <div className="min-w-0">
         {title && <p className="font-semibold">{title}</p>}
         <div>{children}</div>
-        {action != null && <div className="mt-2">{action}</div>}
+        {action != null && typeof action !== "boolean" && (
+          <div className="mt-2">{action}</div>
+        )}
       </div>
     </div>
   );

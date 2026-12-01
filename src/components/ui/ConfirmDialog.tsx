@@ -18,6 +18,7 @@ export function ConfirmDialog({
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -25,12 +26,13 @@ export function ConfirmDialog({
     if (!open || !dialog) return;
 
     const trigger = document.activeElement;
-    dialog.showModal();
-    cancelRef.current?.focus();
+    if (!dialog.open) dialog.showModal();
+    const initialFocus = cancelRef.current?.disabled ? titleRef : cancelRef;
+    initialFocus.current?.focus();
 
     // Restore focus after React's DOM update and selection restoration.
     return () => {
-      dialog.close();
+      if (dialog.open) dialog.close();
       if (
         (trigger instanceof HTMLElement || trigger instanceof SVGElement) &&
         trigger.isConnected
@@ -40,10 +42,6 @@ export function ConfirmDialog({
     };
   }, [open]);
 
-  function cancel() {
-    if (!busy) onCancel();
-  }
-
   return (
     <dialog
       ref={dialogRef}
@@ -51,11 +49,20 @@ export function ConfirmDialog({
       aria-describedby={descriptionId}
       onCancel={(event) => {
         event.preventDefault();
-        cancel();
+        if (!busy) onCancel();
+      }}
+      onClose={({ currentTarget: dialog }) => {
+        if (!open || dialog.open) return;
+        if (busy) {
+          dialog.showModal();
+          titleRef.current?.focus();
+        } else {
+          onCancel();
+        }
       }}
       className="m-auto max-h-[calc(100%_-_2rem)] w-lg max-w-[calc(100%_-_2rem)] overflow-y-auto rounded-surface border border-divider bg-surface p-4 wrap-anywhere text-ink backdrop:bg-ink/50 sm:p-6"
     >
-      <h2 id={titleId} className="text-step">
+      <h2 ref={titleRef} id={titleId} tabIndex={-1} className="text-step">
         {title}
       </h2>
       <div id={descriptionId} className="mt-2 space-y-2 text-muted">
@@ -63,11 +70,15 @@ export function ConfirmDialog({
         {retainedSummary && <p>{retainedSummary}</p>}
       </div>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <span className="max-w-full" aria-disabled={busy || undefined}>
-          <Button ref={cancelRef} variant="secondary" onClick={cancel}>
-            {cancelLabel}
-          </Button>
-        </span>
+        <Button
+          ref={cancelRef}
+          variant="secondary"
+          disabled={busy}
+          onClick={onCancel}
+          className="max-w-full"
+        >
+          {cancelLabel}
+        </Button>
         <Button
           variant={confirmVariant}
           busy={busy}

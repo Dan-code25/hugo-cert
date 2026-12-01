@@ -10,12 +10,17 @@ beforeAll(() => {
   Object.defineProperties(HTMLDialogElement.prototype, {
     showModal: {
       value(this: HTMLDialogElement) {
+        if (this.open)
+          throw new DOMException("Already open", "InvalidStateError");
         this.open = true;
       },
     },
     close: {
       value(this: HTMLDialogElement) {
         this.open = false;
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && this.contains(focused))
+          focused.blur();
       },
     },
   });
@@ -97,15 +102,11 @@ it("names and describes the dialog, starts on Cancel, and restores focus on clos
   const user = userEvent.setup();
   const onCancel = vi.fn();
   const onConfirm = vi.fn();
+  const props = { ...dialogProps, onCancel, onConfirm };
   const view = (open: boolean) => (
     <>
       <button>Review changes</button>
-      <ConfirmDialog
-        {...dialogProps}
-        open={open}
-        onCancel={onCancel}
-        onConfirm={onConfirm}
-      />
+      <ConfirmDialog {...props} open={open} />
     </>
   );
   const { rerender } = render(view(false));
@@ -127,21 +128,35 @@ it("names and describes the dialog, starts on Cancel, and restores focus on clos
   expect(trigger).toHaveFocus();
 });
 
+it.each([true, false])(
+  "cleans up when the open dialog or its trigger is removed (trigger survives: %s)",
+  (survives) => {
+    const props = { ...dialogProps, onCancel: vi.fn(), onConfirm: vi.fn() };
+    const view = (open: boolean, mounted = true, keepTrigger = true) => (
+      <>
+        {keepTrigger && <button>Review changes</button>}
+        {mounted && <ConfirmDialog {...props} open={open} />}
+      </>
+    );
+    const { rerender } = render(view(false));
+    const trigger = screen.getByRole("button", { name: "Review changes" });
+    trigger.focus();
+    rerender(view(true));
+    const dialog = screen.getByRole("dialog");
+    rerender(view(false, !survives, survives));
+    expect(dialog).not.toHaveAttribute("open");
+    expect(document.activeElement).toBe(survives ? trigger : document.body);
+  },
+);
+
 it("routes button clicks and Escape to their callbacks and blocks both actions while busy", async () => {
   const user = userEvent.setup();
   const onCancel = vi.fn();
   const onConfirm = vi.fn();
-  const view = (busy = false) => (
-    <ConfirmDialog
-      {...dialogProps}
-      open
-      busy={busy}
-      onCancel={onCancel}
-      onConfirm={onConfirm}
-    />
-  );
+  const props = { ...dialogProps, onCancel, onConfirm };
+  const view = (busy = false) => <ConfirmDialog {...props} open busy={busy} />;
   const { rerender } = render(view());
-  const dialog = screen.getByRole("dialog");
+  const dialog = screen.getByRole<HTMLDialogElement>("dialog");
   const cancel = within(dialog).getByRole("button", { name: "Cancel" });
   const confirm = within(dialog).getByRole("button", { name: "Discard draft" });
   const escape = () =>
@@ -155,10 +170,24 @@ it("routes button clicks and Escape to their callbacks and blocks both actions w
   expect(onConfirm).toHaveBeenCalledOnce();
 
   rerender(view(true));
+  expect(cancel).toBeDisabled();
   await user.click(confirm);
   await user.click(cancel);
   expect(escape()).toBe(false);
   expect(onConfirm).toHaveBeenCalledOnce();
   expect(onCancel).toHaveBeenCalledTimes(2);
   expect(dialog).toBeVisible();
+
+  dialog.close();
+  fireEvent(dialog, new Event("close"));
+  expect(dialog).toBeVisible();
+  expect(within(dialog).getByRole("heading")).toHaveFocus();
+  expect(onCancel).toHaveBeenCalledTimes(2);
+
+  rerender(view());
+  fireEvent(dialog, new Event("close"));
+  expect(onCancel).toHaveBeenCalledTimes(2);
+  dialog.close();
+  fireEvent(dialog, new Event("close"));
+  expect(onCancel).toHaveBeenCalledTimes(3);
 });
