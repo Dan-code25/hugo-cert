@@ -190,15 +190,15 @@ All module paths below strictly follow [project-structure.md](project-structure.
 
 Implementation tracking (December 1, 2026; Phase 1 remains gated):
 
-| Task | Status                            | Verification / remaining gate                                                                                                         |
-| ---- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| P0-1 | Complete                          | Previously reviewed and integrated in `7154132`                                                                                       |
-| P0-2 | Implemented; reviewed; integrated | `e0d73e4`; local Windows/Linux gates verified; GitHub-hosted CI pending                                                               |
-| P0-3 | Complete                          | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6 |
-| P0-4 | In progress                       | GPT worker implementing tokens after P0-3 approval                                                                                    |
-| P0-5 | Fixes in progress                 | Initial independent review requires stronger fixture integrity checks; re-review pending                                              |
-| P0-6 | Pending                           | Requires approved P0-3 and P0-5                                                                                                       |
-| P0-7 | Pending                           | Requires P0-5 and P0-6; benchmark evidence and concurrency decision pending                                                           |
+| Task | Status                            | Verification / remaining gate                                                                                                              |
+| ---- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| P0-1 | Complete                          | Previously reviewed and integrated in `7154132`                                                                                            |
+| P0-2 | Implemented; reviewed; integrated | `e0d73e4`; local Windows/Linux gates verified; GitHub-hosted CI pending                                                                    |
+| P0-3 | Complete                          | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6      |
+| P0-4 | Complete                          | `9984187`; independent review approved tokens, font loading, contrast and 320px reflow                                                     |
+| P0-5 | Complete                          | `5f820b9`, `8de922d`, `bbd6079`; independent re-review approved fixture integrity and scoped ESLint warmup; combined suite passes 54 tests |
+| P0-6 | In progress                       | GPT worker validating glyph coverage, embedding and preview-to-PDF fidelity after dependency approval                                      |
+| P0-7 | Pending                           | Requires P0-5 and P0-6; benchmark evidence and concurrency decision pending                                                                |
 
 The following exit criteria remain the authority; task progress does not imply Phase 0 approval:
 
