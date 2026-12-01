@@ -1,0 +1,57 @@
+Browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 [{'brand': 'Not:A-Brand', 'version': '8.0.0.0'}, {'brand': 'Chromium', 'version': '156.0.8078.100'}]
+PDF SHA-256: 13ff9970b69c6e10554f2a1de035a8b65bfdd87169135a34c5fddc89fe2b635c
+DOM screenshot SHA-256: d6b4c8978092eb450059fbf8bb2004e2b068e90d14930ef49c86bf008cad4897
+Browser bounds:
+  300×300 generated PNG decodes and is inside pixel limits
+  6000×300 generated PNG decodes and is inside pixel limits
+  5000×5000 generated PNG decodes and is inside pixel limits
+  299×300 generated PNG decodes and is outside pixel limits
+  6001×300 generated PNG decodes and is outside pixel limits
+  5001×5000 generated PNG decodes and is outside pixel limits
+  image/png signature without image data fails decode
+  image/jpeg signature without image data fails decode
+  10,000,000-byte arithmetic endpoint
+  10,000,001 bytes rejected
+  979×1000 versus square passes aspect check: false
+  980×1000 versus square passes aspect check: true
+  Contain preserves 980×1000 proportions at the tolerance endpoint
+  1020×1000 versus square passes aspect check: true
+  Contain preserves 1020×1000 proportions at the tolerance endpoint
+  1021×1000 versus square passes aspect check: false
+  20×6 mm area touches bottom-right edges inside 50×50 mm page
+  20×6 mm area touches bottom-right edges inside 50.1×51 mm page
+  20×6 mm area touches bottom-right edges inside 1000×1000 mm page
+  50×50 mm PDF media box round-trips
+  50.1×51 mm PDF media box round-trips
+  1000×1000 mm PDF media box round-trips
+Page 1: 297×210 mm; template-a4-landscape.png 3508×2480, 4521675 bytes, b4ebc7c9447a73eebfb73f30af6e41a538432ff40a545599755e0ab961aa4ebd; contain 841.889764×595.178624 pt
+  Montserrat-Regular.ttf SHA-256: 28eb076f1a16cd730ed6c8fe2390383bf85ef9353a798850bc4353191aaa5752; Latin A/B/Additional mapped: [128, 180, 247]
+  Montserrat-Bold.ttf SHA-256: c5ae3e40a9a3ae3a618d0a72772f306b502ce6c9a6ace312077aa50e09632c40; Latin A/B/Additional mapped: [128, 180, 247]
+  OpenSans-Regular.ttf SHA-256: c53aceea2dcf5b4098099c0c4d0a061d17e178a049317b42a422b1a9f7f8eb59; Latin A/B/Additional mapped: [128, 21, 101]
+  OpenSans-Bold.ttf SHA-256: 27da758f4dcac9a65abe914c13b463b42982b9909bc65713424099f4810bd1e6; Latin A/B/Additional mapped: [128, 21, 101]
+  PlayfairDisplay-Regular.ttf SHA-256: a48c86ed5165e0d032ba5fa260f04468284d657c2741bf702ca95be4981d4daa; Latin A/B/Additional mapped: [128, 30, 97]
+  PlayfairDisplay-Bold.ttf SHA-256: 5c79fb0b67613855047d09ec5b30c2a5c2efc757ba7257430d12d686cc13fa5b; Latin A/B/Additional mapped: [128, 30, 97]
+  Lora-Regular.ttf SHA-256: c72a925082ba55885e7b4ead25d34a3c91fa44edda72a16a3a2983fc7fa7cef3; Latin A/B/Additional mapped: [127, 28, 97]
+  Lora-Bold.ttf SHA-256: 32baf740eac1bf3f257904a6cf89e4e067ca1566b375bf22f743a26fc88b3791; Latin A/B/Additional mapped: [127, 28, 97]
+  GreatVibes-Regular.ttf SHA-256: f5cbf7a0a129339980e01ad9563d23000446824a099f95521a142cdea95d9212; Latin A/B/Additional mapped: [126, 168, 241]
+Page 2: 210×297 mm; template-a4-portrait.jpg 2480×3508, 2378216 bytes, 661393775717f828f2df3a40e129902c3ded4a58649b121207585d5acace72d5; contain 595.178624×841.889764 pt
+18/18 rows: complete extracted name and exact original face bytes
+face,pt,align,boxWidthPt,xPt,baselineFromTopPt,DOMwidthPt,PDFadvancePt,shapedMinusNominalPt,maxInkEdgeDeltaPx
+montserrat400,24,left,623.622,85.0394,79.3701,371.5781,371.568,-2.832,0
+montserrat700,24,center,623.622,202.4744,133.2283,388.7578,388.752,-2.688,0
+open-sans400,24,right,623.622,364.5638,187.0866,344.0977,344.0977,0.0,1
+open-sans700,24,left,623.622,85.0394,240.9449,369.8086,369.8086,0.0,1
+playfair-display400,24,center,623.622,230.3984,294.8031,332.9062,332.904,-4.512,1
+playfair-display700,24,right,623.622,363.9734,348.6614,344.6953,344.688,-5.448,0
+lora400,24,left,623.622,85.0394,402.5197,342.9844,342.984,-2.712,1
+lora700,24,center,623.622,221.4224,456.378,350.8594,350.856,-6.48,1
+great-vibes400,24,right,623.622,402.4934,510.2362,306.1758,306.168,-0.168,1
+montserrat400,12,left,193.525,85.0394,79.3701,185.7891,185.784,-1.416,1
+montserrat700,12,center,202.475,89.0889,133.2283,194.3789,194.376,-1.344,1
+open-sans400,12,right,179.2175,92.2081,187.0866,172.0547,172.0488,0.0,0
+open-sans700,12,left,192.6086,85.0394,240.9449,184.9102,184.9043,0.0,1
+playfair-display400,12,center,173.3875,88.5071,294.8031,166.4531,166.452,-2.256,1
+playfair-display700,12,right,179.525,92.2204,348.6614,172.3477,172.344,-2.724,1
+lora400,12,left,178.6375,85.0394,402.5197,171.4922,171.492,-1.356,1
+lora700,12,center,182.7375,88.6941,456.378,175.4297,175.428,-3.24,1
+great-vibes400,12,right,159.4625,91.4179,510.2362,153.0938,153.084,-0.084,3
