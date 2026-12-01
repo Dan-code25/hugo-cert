@@ -4,7 +4,7 @@ Internal certificate-generation application for **AWS Student Builder Groups–H
 
 ## Current status
 
-The starter shell has self-hosted Inter and approved design tokens. Phase 0 includes GitHub Actions CI, licensed certificate fonts, synthetic fixtures, and independently reviewed fidelity, capacity, and cancellation spikes. Local synthetic checks pass; hosted CI and external validation are pending, so Phase 0 is not yet signed off. The rendered page is a static setup screen; authentication and certificate-generation workflows are not implemented yet.
+The starter shell has self-hosted Inter and approved design tokens. Phase 0 includes GitHub Actions CI, licensed certificate fonts, synthetic fixtures, and independently reviewed fidelity, capacity, and cancellation spikes. Local checks and hosted CI pass for the recorded scope, including the supplied Canva JPEG validation. Broader release validation remains documented, and Phase 1 requires owner approval. The rendered page is a static setup screen; authentication and certificate-generation workflows are not implemented yet.
 
 ## Requirements
 

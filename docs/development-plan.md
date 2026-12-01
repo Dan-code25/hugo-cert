@@ -190,15 +190,15 @@ All module paths below strictly follow [project-structure.md](project-structure.
 
 Implementation tracking (December 1, 2026; Phase 1 remains gated):
 
-| Task | Status                       | Verification / remaining gate                                                                                                                            |
-| ---- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0-1 | Complete                     | Previously reviewed and integrated in `7154132`                                                                                                          |
-| P0-2 | Complete locally; CI pending | `e0d73e4`; workflow independently approved; final integrated local gates pass, hosted run requires publication                                           |
-| P0-3 | Complete                     | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6                    |
-| P0-4 | Complete                     | `9984187`; independent review approved tokens, font loading, contrast and 320px reflow                                                                   |
-| P0-5 | Complete                     | `5f820b9`, `8de922d`, `bbd6079`; independent re-review approved fixture integrity and scoped ESLint warmup; combined suite passes 54 tests               |
-| P0-6 | Complete locally             | `1fff88c`, `e0f5510`, `47f02a5`; corrected renderer and supplied Canva JPEG addendum independently approved; 100 tests pass                              |
-| P0-7 | Complete locally             | `918571f`, `26ba728`; independent re-review approved 100/500 synthetic archives, worker decision and cancellation; hosted CI/external validation pending |
+| Task | Status   | Verification / remaining gate                                                                                                                       |
+| ---- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0-1 | Complete | Previously reviewed and integrated in `7154132`                                                                                                     |
+| P0-2 | Complete | `e0d73e4`; independent approval and integrated local gates; hosted CI run 46652186843 passed on 19e8d80; final PR-head status remains authoritative |
+| P0-3 | Complete | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6               |
+| P0-4 | Complete | `9984187`; independent review approved tokens, font loading, contrast and 320px reflow                                                              |
+| P0-5 | Complete | `5f820b9`, `8de922d`, `bbd6079`; independent re-review approved fixture integrity and scoped ESLint warmup; combined suite passes 54 tests          |
+| P0-6 | Complete | `1fff88c`, `e0f5510`, `47f02a5`; corrected renderer and supplied Canva JPEG addendum independently approved; 100 tests pass                         |
+| P0-7 | Complete | `918571f`, `26ba728`; approved 100/500 synthetic archives, worker decision and cancellation; hosted CI passed; release limits documented            |
 
 The following exit criteria remain the authority; task progress does not imply Phase 0 approval:
 

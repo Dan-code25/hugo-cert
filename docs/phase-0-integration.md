@@ -1,6 +1,6 @@
 # Phase 0 integration review
 
-Phase 0 implementation is locally reviewed and integrated on `Dan-code25/phase-0`, including the approved supplied-Canva validation addendum. Overall sign-off remains pending hosted CI; broader external validation is explicitly limited below. Phase 1 requires explicit owner approval. No main merge is authorized.
+Phase 0 implementation is reviewed and integrated on `Dan-code25/phase-0`, including the approved supplied-Canva validation addendum. All four technical exit criteria pass within the recorded scope, including hosted CI. Broader external validation is explicitly limited below. Phase 1 requires explicit owner approval. No main merge is authorized.
 
 ## Exit criteria
 
@@ -37,11 +37,11 @@ Corrected cancellation acknowledgment was 1.1 ms in preparation, 44.4 ms in gene
 
 ## Remaining risks and decisions
 
-1. Publish the dedicated branch/PR only with owner authorization; require hosted checks on its exact head. Do not bypass protections or merge without explicit approval.
+1. The owner authorized publication of the dedicated branch and draft [PR #1](https://github.com/Dan-code25/hugo-cert/pull/1). [Hosted CI run 46652186843](https://github.com/Dan-code25/hugo-cert/actions/runs/46652186843) passed installation, formatting, lint, build/type checking and tests on `19e8d800e668196125e195ca7d6bd6879213b547`. This documentation update must also pass hosted CI on its exact PR head; check the PR status before merging. Do not bypass protections or merge without explicit approval.
 2. The [supplied Canva JPEG](p0-6-canva-validation.md) passed the recorded local Chrome decode, artwork-preservation, text mapping, and normal/floor visual checks. Gemini independently approved the addendum, sample metadata, and paper-size math without findings. Other exports, standalone Edge/Firefox, physical printing, and broader device/input-envelope checks remain external validation; neither the synthetic benchmark nor this single JPEG replaces them.
 3. Before Phase 2, confirm per-name ink centering versus a consistent font-metric baseline and convert unsupported GSUB cases into structured validation blockers. Current scratch code fails closed.
 4. Before Phase 3, validate tab-scoped ephemeral storage at the measured multi-gigabyte output size. OPFS production adoption would change the session-only boundary and needs owner agreement.
 5. Classic ZIP's 4,294,967,295-byte limit cannot cover every allowed 10 MB template at 500 entries. The measured legal JPEG envelope projects above 5.00 GB before headers. Plan and approve a ZIP64 writer spike before Phase 3; no dependency was added and no product limit was reduced. The benchmark fails closed at the classic limit.
 6. Chrome expands a literal U+FB01 ligature during selection in two extra cases even though the saved PDF preserves exact Unicode. Record this viewer behavior; do not silently normalize the source name.
 
-Worker → Reviewer → Fix → Re-review was completed for P0-2 through P0-7. P0-1 was previously reviewed and merged into the dedicated branch. Independent review approved the integrated diff and real-Canva evidence addendum with no outstanding blocking or major findings. This checklist does not grant permission to publish or merge.
+Worker → Reviewer → Fix → Re-review was completed for P0-2 through P0-7. P0-1 was previously reviewed and merged into the dedicated branch. Independent review approved the integrated diff and real-Canva evidence addendum with no outstanding blocking or major findings. Publication was subsequently authorized; this checklist does not grant permission to merge or start Phase 1.
