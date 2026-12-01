@@ -190,15 +190,15 @@ All module paths below strictly follow [project-structure.md](project-structure.
 
 Implementation tracking (December 1, 2026; Phase 1 remains gated):
 
-| Task | Status                            | Verification / remaining gate                                                                                                                            |
-| ---- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P0-1 | Complete                          | Previously reviewed and integrated in `7154132`                                                                                                          |
-| P0-2 | Implemented; reviewed; integrated | `e0d73e4`; local Windows/Linux gates verified; GitHub-hosted CI pending                                                                                  |
-| P0-3 | Complete                          | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6                    |
-| P0-4 | Complete                          | `9984187`; independent review approved tokens, font loading, contrast and 320px reflow                                                                   |
-| P0-5 | Complete                          | `5f820b9`, `8de922d`, `bbd6079`; independent re-review approved fixture integrity and scoped ESLint warmup; combined suite passes 54 tests               |
-| P0-6 | Complete                          | `1fff88c`, `e0f5510`; independent re-review approved shaped subsets, exact PDF text and shallow fit; integrated gates pass 100 tests                     |
-| P0-7 | Complete locally                  | `918571f`, `26ba728`; independent re-review approved 100/500 synthetic archives, worker decision and cancellation; hosted CI/external validation pending |
+| Task | Status                       | Verification / remaining gate                                                                                                                            |
+| ---- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0-1 | Complete                     | Previously reviewed and integrated in `7154132`                                                                                                          |
+| P0-2 | Complete locally; CI pending | `e0d73e4`; workflow independently approved; final integrated local gates pass, hosted run requires publication                                           |
+| P0-3 | Complete                     | `3376d67`, `4bd180a`; independent re-review approved; 42 tests and five-base Vite builds verified; embedding/fidelity belongs to P0-6                    |
+| P0-4 | Complete                     | `9984187`; independent review approved tokens, font loading, contrast and 320px reflow                                                                   |
+| P0-5 | Complete                     | `5f820b9`, `8de922d`, `bbd6079`; independent re-review approved fixture integrity and scoped ESLint warmup; combined suite passes 54 tests               |
+| P0-6 | Complete locally             | `1fff88c`, `e0f5510`, `47f02a5`; corrected renderer and supplied Canva JPEG addendum independently approved; 100 tests pass                              |
+| P0-7 | Complete locally             | `918571f`, `26ba728`; independent re-review approved 100/500 synthetic archives, worker decision and cancellation; hosted CI/external validation pending |
 
 The following exit criteria remain the authority; task progress does not imply Phase 0 approval:
 

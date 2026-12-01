@@ -1,15 +1,15 @@
 # Phase 0 integration review
 
-Phase 0 implementation is locally reviewed and integrated on `Dan-code25/phase-0`. Overall sign-off remains pending hosted CI and external validation. Phase 1 requires explicit owner approval. No main merge is authorized.
+Phase 0 implementation is locally reviewed and integrated on `Dan-code25/phase-0`, including the approved supplied-Canva validation addendum. Overall sign-off remains pending hosted CI; broader external validation is explicitly limited below. Phase 1 requires explicit owner approval. No main merge is authorized.
 
 ## Exit criteria
 
-| Roadmap exit criterion                                                    | Local evidence                                                                                     | Remaining gate                                                                                                         |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Formatting, lint, build/type checking and tests pass locally and in CI    | Combined branch checks recorded below; GitHub Actions fast gate configured                         | Hosted CI must pass on the exact PR head                                                                               |
-| Five licensed certificate fonts embed and pass glyph/missing-glyph checks | Nine static faces, OFL provenance, glyph audits and shaped-subset regression tests                 | Owner-approved exception: Lora lacks U+0138; Great Vibes lacks U+0149/U+017F; every missing character remains blocking |
-| Preview and PDF align and shrink without wrapping/truncation              | Independent DOM/PDF raster checks, exact Unicode mapping, 12 pt floor and shallow 6 mm area checks | Organizer Canva exports pending; production baseline convention must be confirmed before Phase 2                       |
-| 500-certificate spike succeeds and records concurrency decision           | PNG and JPG 500-entry archives independently verified; dedicated worker selected                   | Synthetic benchmark does not establish a production storage design or full input-envelope capacity                     |
+| Roadmap exit criterion                                                    | Local evidence                                                                                                            | Remaining gate                                                                                                         |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Formatting, lint, build/type checking and tests pass locally and in CI    | Combined branch checks recorded below; GitHub Actions fast gate configured                                                | Hosted CI must pass on the exact PR head                                                                               |
+| Five licensed certificate fonts embed and pass glyph/missing-glyph checks | Nine static faces, OFL provenance, glyph audits and shaped-subset regression tests                                        | Owner-approved exception: Lora lacks U+0138; Great Vibes lacks U+0149/U+017F; every missing character remains blocking |
+| Preview and PDF align and shrink without wrapping/truncation              | Independent DOM/PDF raster checks, exact Unicode mapping, 12 pt floor, shallow 6 mm areas, and supplied Canva JPEG checks | Broader browser/print/export validation remains; production baseline convention must be confirmed before Phase 2       |
+| 500-certificate spike succeeds and records concurrency decision           | PNG and JPG 500-entry archives independently verified; dedicated worker selected                                          | Synthetic benchmark does not establish a production storage design or full input-envelope capacity                     |
 
 ## Verification evidence
 
@@ -38,10 +38,10 @@ Corrected cancellation acknowledgment was 1.1 ms in preparation, 44.4 ms in gene
 ## Remaining risks and decisions
 
 1. Publish the dedicated branch/PR only with owner authorization; require hosted checks on its exact head. Do not bypass protections or merge without explicit approval.
-2. Validate organizer Canva PNG/JPG exports when available. Standalone Edge/Firefox and broader device/input-envelope checks remain external validation; synthetic Chrome evidence does not replace them.
+2. The [supplied Canva JPEG](p0-6-canva-validation.md) passed the recorded local Chrome decode, artwork-preservation, text mapping, and normal/floor visual checks. Gemini independently approved the addendum, sample metadata, and paper-size math without findings. Other exports, standalone Edge/Firefox, physical printing, and broader device/input-envelope checks remain external validation; neither the synthetic benchmark nor this single JPEG replaces them.
 3. Before Phase 2, confirm per-name ink centering versus a consistent font-metric baseline and convert unsupported GSUB cases into structured validation blockers. Current scratch code fails closed.
 4. Before Phase 3, validate tab-scoped ephemeral storage at the measured multi-gigabyte output size. OPFS production adoption would change the session-only boundary and needs owner agreement.
 5. Classic ZIP's 4,294,967,295-byte limit cannot cover every allowed 10 MB template at 500 entries. The measured legal JPEG envelope projects above 5.00 GB before headers. Plan and approve a ZIP64 writer spike before Phase 3; no dependency was added and no product limit was reduced. The benchmark fails closed at the classic limit.
 6. Chrome expands a literal U+FB01 ligature during selection in two extra cases even though the saved PDF preserves exact Unicode. Record this viewer behavior; do not silently normalize the source name.
 
-Worker → Reviewer → Fix → Re-review was completed for P0-2 through P0-7. P0-1 was previously reviewed and merged into the dedicated branch. Independent review approved the integrated diff; the real-Canva evidence addendum still needs review. This checklist does not grant permission to publish or merge.
+Worker → Reviewer → Fix → Re-review was completed for P0-2 through P0-7. P0-1 was previously reviewed and merged into the dedicated branch. Independent review approved the integrated diff and real-Canva evidence addendum with no outstanding blocking or major findings. This checklist does not grant permission to publish or merge.

@@ -80,7 +80,7 @@ Empty directories contain `.gitkeep` so Git retains the skeleton. Remove each ma
 
 The Phase 0 fixture documentation describes the synthetic CSV and image inputs, their regeneration commands, and the fixture integrity check. [Synthetic certificate fixtures](tests/fixtures/README.md)
 
-The [P0-6 fidelity report](docs/p0-6-fidelity.md) documents reproducible browser/PDF comparisons, the approved font repertoire exception, and rendering limitations. Scratch tools under `spikes/` are excluded from the normal production entry point. They are technical validation, not the certificate-generation application. Real organizer Canva exports and broader browser/reference-device validation remain outstanding.
+The [P0-6 fidelity report](docs/p0-6-fidelity.md) documents reproducible browser/PDF comparisons, the approved font repertoire exception, and rendering limitations. The [supplied Canva JPEG validation](docs/p0-6-canva-validation.md) passed local Chrome checks on A4 landscape and an exact-ratio custom page. Scratch tools under `spikes/` are excluded from the normal production entry point. They are technical validation, not the certificate-generation application. Broader exports, browser/device coverage and physical print quality remain outside the recorded checks.
 
 The [P0-7 benchmark](docs/p0-7-benchmark.md) records standalone Chrome 100/500-certificate integrity, memory, timing, and cancellation evidence. Its dedicated-worker decision feeds Phase 3. OPFS is isolated synthetic benchmark scratch only; it is not an approved production storage design. Production ephemeral storage and ZIP64 packaging need separate decisions before Phase 3. The [integration checklist](docs/phase-0-integration.md) distinguishes verified local criteria from pending gates.
 
