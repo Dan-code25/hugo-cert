@@ -30,11 +30,14 @@ export function useSignIn(onSuccess?: () => void) {
 
     pending.current = true;
     setSubmitting(true);
-    const result = await signIn(trimmedEmail, password);
-    pending.current = false;
-    setSubmitting(false);
-    if (result === "signed_in") onSuccess?.();
-    else setSubmitError(messages[result]);
+    try {
+      const result = await signIn(trimmedEmail, password);
+      if (result === "signed_in") onSuccess?.();
+      else setSubmitError(messages[result]);
+    } finally {
+      pending.current = false;
+      setSubmitting(false);
+    }
   }
 
   return {

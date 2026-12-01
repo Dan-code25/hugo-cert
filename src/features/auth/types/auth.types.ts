@@ -12,7 +12,11 @@ export type SignInFieldErrors = Partial<Record<"email" | "password", string>>;
 export type SignInResult =
   "signed_in" | "invalid_credentials" | "denied" | "failed";
 export type RecoveryResult = { status: "sent" | "rate_limited" | "failed" };
-export type PasswordUpdateResult = { status: "updated" | "failed" };
+type PasswordFailure =
+  "weak_password" | "same_password" | "session_expired" | "failed";
+export type PasswordUpdateResult =
+  | { status: "updated"; remoteSignOutConfirmed: boolean }
+  | { status: "failed"; reason: PasswordFailure };
 export type LiveSessionResult =
   | { status: "valid"; user: AuthUser }
   | { status: "expired_or_denied"; reason: string }

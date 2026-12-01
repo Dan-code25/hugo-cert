@@ -22,10 +22,11 @@ const revokeFailed = {
 } as const;
 const linkErrors = ["error", "error_code", "error_description"];
 const linkMessage = "This link is invalid or has expired.";
+const credentials = ["access_token", "refresh_token", "token_hash", "code"];
 const authKeys =
-  "access_token refresh_token expires_at expires_in token_type provider_token provider_refresh_token code token_hash sb_flow_id"
+  "expires_at expires_in token_type provider_token provider_refresh_token sb_flow_id"
     .split(" ")
-    .concat(linkErrors);
+    .concat(credentials, linkErrors);
 const deniedCodes =
   /^(bad_jwt|invalid_jwt|jwt_expired|session_(expired|not_found)|user_(not_found|banned)|refresh_token_(not_found|already_used))$/;
 
@@ -74,53 +75,74 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (!configured) return;
     const initial = new URL(window.location.href);
-    const params = new URLSearchParams([
-      ...initial.searchParams,
-      ...new URLSearchParams(initial.hash.slice(1)),
-    ]);
+    const hash = initial.hash.slice(1);
+    const params = new URLSearchParams(initial.search + "&" + hash);
     const flow = getSetupMode(params.get("type"));
+    const hasError = linkErrors.some((key) => params.has(key));
+    const callback = hasError || credentials.some((key) => params.has(key));
     const auth = getSupabaseClient().auth;
     const version = epoch.current;
     const attempt = version.value;
     let active = true;
-    let problem = linkErrors.some((key) => params.has(key));
+    let unsubscribe = () => {};
 
-    // Supabase reads the credentials on initialize and can clear the entire fragment.
-    void auth.initialize().then(({ error }) => {
-      if (!active || !(flow || authKeys.some((key) => params.has(key)))) return;
-      problem ||= Boolean(error);
-      if (problem && attempt === version.value)
-        setLinkProblem({ flow: flow ?? "recovery", message: linkMessage });
+    async function initialize() {
+      const initialized = await auth.initialize().catch(() => undefined);
+      if (!active) return;
       const url = new URL(window.location.href);
-      if (url.pathname !== initial.pathname) return;
-      url.search = cleanParams(url.search);
-      url.hash = cleanParams((url.hash || initial.hash).slice(1));
-      window.history.replaceState(window.history.state, "", url);
-    });
-
-    const { data } = auth.onAuthStateChange((event, session) => {
-      if (!active || signingOut.current || event === "USER_UPDATED") return;
-      const user = organizer(session?.user);
-      sessionToken.current = session?.access_token;
-      const initialSession = event === "INITIAL_SESSION";
-      if (event === "PASSWORD_RECOVERY" && user) setSetup("recovery");
-      if (initialSession && flow && !problem && attempt === version.value) {
-        if (user) setSetup(flow);
-        else setLinkProblem({ flow, message: linkMessage });
+      const samePath = url.pathname === initial.pathname;
+      const hadCode = initial.searchParams.has("code");
+      // The SDK itself removes the query code after a successful exchange.
+      const exchanged = samePath && hadCode && !url.searchParams.has("code");
+      const hasAuthParams = flow || authKeys.some((key) => params.has(key));
+      if (samePath && hasAuthParams) {
+        url.search = cleanParams(url.search);
+        url.hash = cleanParams(url.hash.slice(1) || hash);
+        window.history.replaceState(window.history.state, "", url);
       }
-      if (event === "SIGNED_OUT") setSetup(null);
-      setState((previous) => {
-        if (previous.status === "expired") return previous;
-        if (initialSession && previous.status !== "initializing")
-          return previous;
-        if (user) return { status: "authenticated", user };
-        return previous.status === "authenticated" ? expired : signedOut;
+      const token = params.get("access_token");
+      const mode = flow ?? "recovery";
+      const invalid =
+        hasError || !initialized || initialized.error || (!token && !exchanged);
+      const resolveCallback = (valid: boolean) => {
+        if (!callback || attempt !== version.value) return;
+        setSetup(valid ? mode : null);
+        if (!valid) setLinkProblem({ flow: mode, message: linkMessage });
+      };
+      if (invalid) resolveCallback(false);
+      if (!initialized) {
+        setState((prev) => (prev.status === "initializing" ? signedOut : prev));
+        return;
+      }
+
+      const { data } = auth.onAuthStateChange((event, session) => {
+        if (!active || signingOut.current || event === "USER_UPDATED") return;
+        // Recovery events can arrive from other tabs. Only this tab's URL can open setup.
+        if (event === "PASSWORD_RECOVERY") return;
+        const user = organizer(session?.user);
+        const initialSession = event === "INITIAL_SESSION";
+        if (!initialSession || attempt === version.value)
+          sessionToken.current = session?.access_token;
+        const linked = exchanged || token === session?.access_token;
+        if (initialSession && !invalid) resolveCallback(!!user && linked);
+        if (event === "SIGNED_OUT") setSetup(null);
+        setState((previous) => {
+          if (previous.status === "expired") return previous;
+          if (initialSession && previous.status !== "initializing")
+            return previous;
+          if (!user) return previous.user ? expired : signedOut;
+          const old = previous.user;
+          if (old?.id === user.id && old.email === user.email) return previous;
+          return { status: "authenticated", user };
+        });
       });
-    });
+      unsubscribe = data.subscription.unsubscribe;
+    }
+    void initialize();
     return () => {
       active = false;
       version.value++;
-      data.subscription.unsubscribe();
+      unsubscribe();
     };
   }, [configured]);
 
@@ -142,6 +164,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (error && accessDenied(error)) return "denied";
       const user = organizer(response?.data?.user);
       if (error || !user || attempt !== epoch.current.value) return "failed";
+      sessionToken.current = response?.data?.session?.access_token;
       setState({ status: "authenticated", user });
       pendingRevocation.current = undefined;
       setLinkProblem(null);
@@ -170,21 +193,23 @@ export function AuthProvider({ children }: PropsWithChildren) {
       return { status: "expired_or_denied", reason: "Sign in again." };
     },
     async signOut() {
-      if (signingOut.current) return revokeFailed;
+      if (!configured || signingOut.current) return revokeFailed;
       epoch.current.value++;
       signingOut.current = true;
       setState(signedOut);
       setSetup(null);
       setLinkProblem(null);
       const retry = pendingRevocation.current;
-      const token = sessionToken.current;
       const response = await callAuth((auth) =>
         retry ? auth.admin.signOut(retry) : auth.signOut(),
       );
-      const confirmed = response?.error === null;
+      const error = response?.error;
+      const invalidated =
+        error && (error.status === 404 || accessDenied(error));
+      const confirmed = error === null || Boolean(retry && invalidated);
       if (confirmed) pendingRevocation.current = undefined;
       else if (!retry) {
-        pendingRevocation.current = token;
+        pendingRevocation.current = sessionToken.current;
         await callAuth((auth) => auth.signOut({ scope: "local" }));
       }
       sessionToken.current = undefined;
@@ -194,10 +219,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
     async updatePassword(password) {
       const attempt = epoch.current.value;
       const response = await callAuth((auth) => auth.updateUser({ password }));
-      if (!response || response.error || attempt !== epoch.current.value)
-        return { status: "failed" };
-      await value.signOut();
-      return { status: "updated" };
+      const error = response?.error;
+      if (!response || attempt !== epoch.current.value)
+        return { status: "failed", reason: "failed" };
+      const code: string | undefined = error?.code;
+      if (code === "same_password" || code === "weak_password")
+        return { status: "failed", reason: code };
+      if (error) {
+        const reason = accessDenied(error) ? "session_expired" : "failed";
+        return { status: "failed", reason };
+      }
+      const { remoteConfirmed } = await value.signOut();
+      return { status: "updated", remoteSignOutConfirmed: remoteConfirmed };
     },
   };
   return <AuthContext value={value}>{children}</AuthContext>;
