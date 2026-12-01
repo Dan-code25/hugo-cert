@@ -56,4 +56,4 @@ The recorded machine was an HP EliteBook x360 1040 G5 with an i7-8550U, 16 GiB R
 
 4. Open the resulting PDF in Chrome, select all PDF text, and compare it to `pages[].rows[].name` in the JSON in document order. The recorded run retrieved Chrome PDF viewer selection via its DevTools debugging session without reading or writing the system clipboard.
 
-Independent re-review of the spike is pending. The device and two synthetic templates establish feasibility for these inputs. Organizer Canva exports, designated reference hardware, Edge/Firefox and zoom fidelity, and P0-7 throughput and cancellation remain separate validation work.
+Independent Gemini re-review approved the corrected spike, and P0-7 throughput and cancellation were subsequently validated on synthetic inputs; see [the benchmark report](p0-7-benchmark.md). The device and synthetic templates establish feasibility for these inputs. Organizer Canva validation is being recorded separately; designated reference hardware, Edge/Firefox and broader zoom fidelity remain external validation work.

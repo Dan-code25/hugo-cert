@@ -13,7 +13,7 @@ Phase 0 implementation is locally reviewed and integrated on `Dan-code25/phase-0
 
 ## Verification evidence
 
-The P0-6 and P0-7 workers and Gemini reviewers ran formatting, lint, type checking/builds and the 100-test combined suite. The coordinator repeats the required gates on the final integrated source before publication. Test totals are evidence, not coverage targets. Full standalone Chrome benchmarks are not repeated absent a source change affecting their results.
+The P0-6 and P0-7 workers and Gemini reviewers ran formatting, lint, type checking/builds and the 100-test combined suite. The coordinator's final integrated run passed `format:check`, `lint`, `build` (including type checking), and all 100 tests. Independent Gemini integration review of `origin/main..a755b0b` approved the actual combined diff with no blocking or major findings and independently passed formatting, lint, type checking, root/nested builds, and all 100 tests. Two stale documentation references were corrected afterward. Test totals are evidence, not coverage targets. Full standalone Chrome benchmarks are not repeated absent a source change affecting their results.
 
 See [fidelity evidence](p0-6-fidelity.md) and [raw benchmark evidence](p0-7-benchmark.md) for reproducible commands, asset hashes, browser/hardware versions and per-case results. The measured device is an HP EliteBook x360 1040 G5, i7-8550U, 16 GiB RAM, Windows 11 Pro; benchmarks used standalone Chrome 158.0.8127.37.
 
@@ -44,4 +44,4 @@ Corrected cancellation acknowledgment was 1.1 ms in preparation, 44.4 ms in gene
 5. Classic ZIP's 4,294,967,295-byte limit cannot cover every allowed 10 MB template at 500 entries. The measured legal JPEG envelope projects above 5.00 GB before headers. Plan and approve a ZIP64 writer spike before Phase 3; no dependency was added and no product limit was reduced. The benchmark fails closed at the classic limit.
 6. Chrome expands a literal U+FB01 ligature during selection in two extra cases even though the saved PDF preserves exact Unicode. Record this viewer behavior; do not silently normalize the source name.
 
-Worker → Reviewer → Fix → Re-review was completed for P0-2 through P0-7. P0-1 was previously reviewed and merged into the dedicated branch. The final integrated Git diff must receive an independent review before publication; this checklist does not itself grant approval.
+Worker → Reviewer → Fix → Re-review was completed for P0-2 through P0-7. P0-1 was previously reviewed and merged into the dedicated branch. Independent review approved the integrated diff; the real-Canva evidence addendum still needs review. This checklist does not grant permission to publish or merge.

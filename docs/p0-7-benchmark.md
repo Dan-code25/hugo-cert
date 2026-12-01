@@ -27,7 +27,7 @@ HP EliteBook x360 1040 G5, Intel Core i7-8550U (8 logical CPUs), 17,015,463,936 
 
 ## Completed archives
 
-The six original successful archives are capacity baselines from `88ef107`, with one trial per configuration on this laptop. Ambient host load can change the measured timings. The memory counter is the isolated Chrome process group's sampled private bytes in decimal MB.
+The six original successful archives are capacity baselines integrated in `918571f`, with one trial per configuration on this laptop. Ambient host load can change the measured timings. The memory counter is the isolated Chrome process group's sampled private bytes in decimal MB.
 
 | Engine | Fixture | Entries verified | Prepare / PDF / ZIP (s) | Total (s) |     ZIP bytes | Private MB baseline → peak | Max frame gap (ms) |
 | ------ | ------- | ---------------: | ----------------------: | --------: | ------------: | -------------------------: | -----------------: |
