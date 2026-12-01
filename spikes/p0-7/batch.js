@@ -42,6 +42,17 @@ export async function fixtureInput(format, count, scenario) {
   if (rows.length !== count || count > limits.maxParticipants)
     throw new Error("Unexpected participant count");
   if (scenario === "glyph") rows[9].name = "Sample 😀 漢字";
+  if (scenario === "fidelity") {
+    [
+      "Sofia Flores-Clifford",
+      "Sofia Soﬁa Ava\u00a0Vera",
+      "Nguye\u0302\u0303n",
+      "Pen\u0303a",
+      "Sofia Flores-Clifford",
+    ].forEach((name, index) => {
+      rows[index + 5].name = name;
+    });
+  }
   return {
     template: { url: fixtures + file, mime, width, height },
     fontUrl: CERTIFICATE_FONTS.find(({ id }) => id === "lora").faces[0]
@@ -64,7 +75,7 @@ async function digest(bytes) {
   ).join("");
 }
 
-async function prepare({ template, fontUrl, area, rows }, signal) {
+async function prepare({ template, fontUrl, area, rows }, signal, progress) {
   const [art, fontBlob] = await Promise.all([
     localFile(template.url),
     localFile(fontUrl),
@@ -83,6 +94,8 @@ async function prepare({ template, fontUrl, area, rows }, signal) {
   const seed = await PDFDocument.create();
   const page = seed.addPage([pt(template.width), pt(template.height)]);
   const artwork = await art.arrayBuffer();
+  signal.throwIfAborted();
+  progress({ phase: "preparing", count: 0, bytes: 0, milestone: "embed" });
   const image =
     template.mime === "image/png"
       ? await seed.embedPng(artwork)
@@ -252,9 +265,10 @@ export async function runBatch(directory, input, signal, scenario, progress) {
   signal.throwIfAborted();
   const started = performance.now();
   progress({ phase: "preparing", count: 0, bytes: 0 });
-  const prepared = await prepare(snapshot, signal);
+  const prepared = await prepare(snapshot, signal, progress);
   const generatedAt = performance.now();
-  progress({ phase: "generation", count: 0, bytes: 0 });
+  await progress({ phase: "generation", count: 0, bytes: 0 });
+  signal.throwIfAborted();
   const staged = await stagePdfs(
     directory,
     prepared,

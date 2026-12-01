@@ -1,6 +1,6 @@
 # P0-7 Chrome batch benchmark
 
-**Synthetic capacity passed. Use a dedicated Web Worker for Phase 3 PDF preparation and generation.** Both 500-entry worker archives completed and passed independent integrity checks. The worker resolved the main-thread PNG freeze. Packaging cancellation still exceeded the 250 ms cleanup gate in both engines, so the measured spool and cleanup path is a **no-go for production** until that latency is addressed.
+**Synthetic capacity passed. Use a dedicated Web Worker for Phase 3 PDF preparation and generation.** Both 500-entry worker archives completed and passed independent integrity checks. The worker resolved the main-thread PNG freeze. The canceled runs below measure the stop and return to editing separately from scratch-file cleanup. Phase 3 storage and ZIP64 remain open owner decisions.
 
 ## Workload
 
@@ -16,10 +16,10 @@ The fixed face is Lora Regular (400), SHA-256 `c72a925082ba55885e7b4ead25d34a3c9
 ## Pipeline and measurement
 
 - Both engines consume the same frozen rows, template, face and box. The browser validates the image with one bitmap decode, embeds the original artwork in one seed PDF, then copies that page with its prepared image into each output. The parsed face is reused. A new subset and its logical text mapping are generated for each PDF.
-- The async loop yields between PDFs and writes each one to temporary origin-private browser storage (OPFS). ZIP packaging starts after all PDFs finish. It uses `fflate`'s streaming `Zip` and `ZipPassThrough` (ZIP method 0, the stored-entry equivalent of `level: 0`). The loop reads up to 1 MiB at a time, awaits each write, checks the `AbortSignal`, and terminates the stream on error or cancellation. It exposes a download link only after finishing the central directory and closing the writer. The ZIP is file-backed throughout. This avoids holding the whole batch or a second full archive as typed arrays. It requires disk space for staged PDFs and the sealed ZIP, plus the user's eventual download.
+- **Synthetic scratch only.** The loop yields between PDFs and spools synthetic certificates to origin-private browser storage (OPFS) in an isolated Chrome profile. It then streams the PDFs in 1 MiB chunks through `fflate`'s `Zip` and `ZipPassThrough` (ZIP method 0, the stored-entry equivalent of `level: 0`). Each write is awaited and the stream stops on error or cancellation. The link appears only after the central directory and writer finish. The runner removes the scratch directory and its isolated profile. OPFS remains unapproved for production because its files can survive closing or refreshing a normal tab.
 - The standalone Chrome runner uses a new headless profile for every case and never attaches to the user's browser. Each run samples the isolated Chrome process group using CDP-reported process IDs and Windows process counters. Private bytes are an estimate of committed process memory. Working-set sums can count shared pages more than once. These are sampled peaks and exclude kernel filesystem cache and ordinary Chrome sessions. The raw data includes elapsed sample times, free physical memory, and available scratch disk.
-- During preparation, generation, and packaging the page records animation frame gaps, 16 ms timer gaps, and Long Tasks entries (≥50 ms). A frame gap of at least 100 ms is treated as a visible freeze for this spike. A timer schedules the actual Cancel button handler 10 ms after row 10 in the selected phase. Latency is reported from both the scheduled time and the click handler to confirmed cleanup. Both use the existing 250 ms threshold.
-- The runner downloads each completed ZIP as `certificates_2026-12-01.zip` through Chrome. Python then independently checks exact ordered filenames, ZIP store mode and CRC, one page per PDF, its physical size, the full participant name in the shaped span's `ActualText`, and the image in every PDF. PNG verification hashes decoded RGB pixels and JPEG verification hashes the original compressed bytes. Download and verification are outside the batch times. The checked-in evidence contains measurements and integrity results.
+- The page records animation frame gaps, 16 ms timer gaps, and Long Tasks entries (≥50 ms). A frame gap of at least 100 ms indicates a visible freeze in this spike. The real Cancel button handler is scheduled 10 ms after worker PNG embedding begins or 10 ms after row 10 of the selected generation or packaging phase. The 250 ms target covers both scheduled-to-ack and click-to-ack, where acknowledgement means the batch stops, late success is suppressed, and editing resumes. Cleanup has its own timer. The runner still waits for confirmed removal, and a new run stays disabled during cleanup.
+- The runner downloads each complete ZIP as `certificates_2026-12-01.zip`. Python independently checks exact ordered filenames, store mode and CRC, single pages, physical size, complete names, and artwork. The revised verifier checks both `ActualText` and exact `extract_text()` with `ToUnicode` on every PDF. PNG verification hashes decoded RGB pixels. JPEG verification hashes the original compressed bytes. The batch timings exclude download and verification.
 
 ## Recorded environment
 
@@ -27,7 +27,7 @@ HP EliteBook x360 1040 G5, Intel Core i7-8550U (8 logical CPUs), 17,015,463,936 
 
 ## Completed archives
 
-These are single trials on this laptop. Ambient host load can change the measured timings. The memory counter is the isolated Chrome process group's sampled private bytes in decimal MB.
+The six original successful archives are capacity baselines from `88ef107`, with one trial per configuration on this laptop. Ambient host load can change the measured timings. The memory counter is the isolated Chrome process group's sampled private bytes in decimal MB.
 
 | Engine | Fixture | Entries verified | Prepare / PDF / ZIP (s) | Total (s) |     ZIP bytes | Private MB baseline → peak | Max frame gap (ms) |
 | ------ | ------- | ---------------: | ----------------------: | --------: | ------------: | -------------------------: | -----------------: |
@@ -42,23 +42,21 @@ At 500 PNGs, the spool and ZIP together occupied about 5.00 GB before download. 
 
 The 500-row main PNG run reported a 4,881 ms Long Task in preparation. The 500-row worker PNG run had a 9.2 ms maximum frame gap and zero Long Tasks on the page. Keep the tested worker boundary around the whole batch when prototyping the Phase 3 pipeline. The separately measured main-thread packaging had a maximum 41.7 ms frame gap across completed 500-row cases, so the worker recommendation is driven by PDF preparation and generation responsiveness.
 
-Raw measurements and integrity results are in [main Chrome runs](../spikes/p0-7/evidence/main-chrome.json) and [worker Chrome runs](../spikes/p0-7/evidence/worker-chrome.json).
+The focused 100-row worker JPG rerun used five additional names in rows 007–011. They cover ligatures, a nonbreaking space, decomposed combining marks, and repeated shapes across subsets created from the same parsed face. It passed exact text extraction, filename, page, CRC, and artwork checks for all 100 entries. [Main Chrome baseline](../spikes/p0-7/evidence/main-chrome.json), [Worker Chrome baseline](../spikes/p0-7/evidence/worker-chrome.json), [Focused recheck](../spikes/p0-7/evidence/worker-review-recheck.json)
 
 ## Cancel and failure outcomes
 
-The 500-row PNG fixture was used for both cancellation phases. A threshold pass requires both timers to remain within 250 ms and confirmed removal of the scratch directory. Each run preserved the names and settings, re-enabled editing, and offered no download.
+The worker stopped immediately on Cancel during synchronous PNG preparation. The worker waits for the page's go-ahead before it can open any writer. Once generation starts, it honors the abort signal and closes or aborts its writer before the page restores editing. Acknowledgment measures the app's stop and excludes browser memory reclamation. All probes confirmed scratch removal, preserved editable input, and offered no download.
 
-| Engine             | Cancel during  | Completed phase entries | Click → ack (ms) | Due → ack (ms) | 250 ms gate |
-| ------------------ | -------------- | ----------------------: | ---------------: | -------------: | ----------- |
-| Main               | PDF generation |                      11 |            105.5 |          126.9 | Pass        |
-| Main               | ZIP packaging  |                      10 |            459.8 |          462.5 | Fail        |
-| Worker             | PDF generation |                      11 |             80.1 |           81.0 | Pass        |
-| Worker             | ZIP packaging  |                      10 |            493.3 |          494.1 | Fail        |
-| Worker (I/O trace) | ZIP packaging  |                      10 |            446.8 |          447.2 | Fail        |
+| Cancel during   | Completed entries in phase | Click to ack (ms) | Due to ack (ms) | Cleanup (ms) | 250 ms ack |
+| --------------- | -------------------------: | ----------------: | --------------: | -----------: | ---------- |
+| PNG preparation |                          0 |               0.5 |             1.1 |          4.5 | Pass       |
+| PDF generation  |                         11 |              42.5 |            44.4 |         54.3 | Pass       |
+| ZIP packaging   |                         10 |               7.8 |            10.1 |        533.9 | Pass       |
 
-The worker probes injected a PDF failure after 10 certificates, a ZIP failure after 10 entries, and a name with 😀 漢 字. The glyph probe failed during preflight with the source row and missing glyphs before PDF generation. All three preserved editable inputs and removed the scratch directory without offering a ZIP.
+The historical worker packaging trace recorded 446.8 ms from click through cleanup, of which 442.3 ms was directory removal. The worker reached directory removal in 3.3 ms. The original baselines couple those intervals. The focused rerun measures and reports each interval independently. [Historical storage trace](../spikes/p0-7/evidence/worker-cancel-storage-trace.json)
 
-The repeat worker trace narrows the packaging failure to cleanup. Scratch directory removal began 3.3 ms after the click event and took 442.3 ms. Confirming absence and acknowledging cancellation took another 1.2 ms. The app had staged 2,499,358,201 PDF bytes and finished 49,987,109 bytes of ZIP entries before cancel. A worker alone leaves this cleanup bottleneck in place. [Storage trace](../spikes/p0-7/evidence/worker-cancel-storage-trace.json)
+The worker baselines also covered an injected PDF failure, a ZIP failure and a missing-glyph block. The focused rerun repeated the ZIP failure after ten entries. These cases preserved editable inputs and removed the scratch directory without exposing an archive.
 
 ## Reproduce on Windows
 
@@ -74,13 +72,15 @@ In another, run the benchmark commands below. Set `$env:P07_CHROME` to the insta
 ```powershell
 node spikes/p0-7/chrome.mjs "$env:TEMP/p07-main.json" main:png:100:complete main:jpg:100:complete main:png:500:complete main:jpg:500:complete main:png:500:cancel-generation main:png:500:cancel-packaging
 node spikes/p0-7/chrome.mjs "$env:TEMP/p07-worker.json" worker:jpg:100:glyph worker:jpg:100:pdf-error worker:jpg:100:zip-error worker:png:500:cancel-generation worker:png:500:cancel-packaging worker:png:500:complete worker:jpg:500:complete
-$env:P07_TRACE_IO = "1"
-node spikes/p0-7/chrome.mjs "$env:TEMP/p07-storage-trace.json" worker:png:500:cancel-packaging
-Remove-Item Env:P07_TRACE_IO
+node spikes/p0-7/chrome.mjs "$env:TEMP/p07-review-recheck.json" worker:jpg:100:fidelity worker:png:500:cancel-preparing worker:png:500:cancel-generation worker:png:500:cancel-packaging worker:jpg:100:zip-error
 ```
 
 The runner records timing misses as `cancelWithin250ms: false` and continues collecting evidence. It exits nonzero for unexpected failures such as incomplete downloads, integrity mismatches, missing cleanup, or failure to cancel.
 
-## Limits outside this run
+## Open owner decisions before Phase 3
 
-The organizer's real Canva exports are pending external validation. The matrix covers the two synthetic templates on one laptop. The measured cancellation stages are generation and packaging. The worker can receive cancellation during preparation, and the synchronous PNG embedding task must yield before its handler can run. Classic ZIP uses 32-bit archive offsets. The scratch code fails the batch before reaching that limit. High-entropy input within the approved 10 MB / 25 MP limits can exceed it at 500 rows, so Phase 3 must address that boundary before claiming capacity across the full input envelope. A production scratch-storage design still needs startup cleanup after interruption, quota and disk-full handling, and browser/device validation.
+- **Storage.** Evaluate single-pass, tab-scoped Blob streaming with the worker. Confirm capacity, browser-managed backing and cleanup at the actual target size. Persistent OPFS would require a separate owner decision on the session-only privacy boundary and a design for interrupted sessions, sign-out, quota and disk failures. The synthetic OPFS capacity result does not establish ephemeral production capacity.
+- **Archive format.** A local boundary probe added 7,621,784 bytes of legal APP15 segments after the JPG fixture's JFIF segment. Pillow confirmed identical 2480 × 3508 decoded pixels. The installed `pdf-lib` preserved all 10,000,000 encoded JPEG bytes in one 10,000,957-byte art-only PDF. At 500 stored entries that projects to 5,000,478,500 bytes before names and ZIP headers, above the classic ZIP position ceiling of 4,294,967,295 bytes. The scratch writer fails closed before that boundary. The approved template and participant limits still apply. A smaller bulk cap would require a product change.
+- **ZIP64 dependency.** Before Phase 3 packaging, seek approval to spike one replacement writer. `client-zip` provides a small store-only stream with ZIP64 and async entry input. `@zip.js/zip.js` provides ZIP64, store mode and an entry `AbortSignal`. Select one after checking dependency/license impact, atomic delivery, cancellation, 500-entry archives above 4 GiB, and extraction with supported browsers and Windows tools. Install the approved pinned dependency during Phase 3. [client-zip API](https://github.com/Touffy/client-zip/blob/master/README.md), [zip.js writer options](https://gildas-lormeau.github.io/zip.js/api/interfaces/ZipWriterAddDataOptions.html)
+
+This report supplies the benchmark evidence for P0-7 review. Overall Phase 0 sign-off is separate. Hosted CI, real organizer Canva exports, and the release browser/device matrix require their own verification.

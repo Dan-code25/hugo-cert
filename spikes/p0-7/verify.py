@@ -20,7 +20,7 @@ def filename(row, name):
     return f"{row:03d}_{re.sub('_+', '_', base).strip('_')[:80] or 'participant'}.pdf"
 
 
-def verify(path, template, count):
+def verify(path, template, count, scenario="complete"):
     fixtures = Path(__file__).resolve().parents[2] / "tests/fixtures"
     png = template == "png"
     artwork = fixtures / ("template-a4-landscape.png" if png else "template-a4-portrait.jpg")
@@ -29,6 +29,10 @@ def verify(path, template, count):
         reader = csv.reader(csv_file)
         assert next(reader) == ["Full Name", "Reference"]
         rows = [(row, fields[0]) for row, fields in enumerate(reader, 1) if fields]
+    if scenario == "fidelity":
+        names = ["Sofia Flores-Clifford", "Sofia Soﬁa Ava\u00a0Vera",
+                 "Nguye\u0302\u0303n", "Pen\u0303a", "Sofia Flores-Clifford"]
+        rows[5:10] = [(row, name) for (row, _), name in zip(rows[5:10], names, strict=True)]
     expected = [filename(row, name) for row, name in rows]
     assert len(rows) == len(set(expected)) == count
     with Image.open(artwork) as image:
@@ -53,6 +57,10 @@ def verify(path, template, count):
             content = ContentStream(page.get_contents(), pdf)
             names = [operands[1]["/ActualText"] for operands, op in content.operations if op == b"BDC"]
             assert names == [name], (entry.filename, names)
+            fonts = page["/Resources"]["/Font"]
+            assert len(fonts) == 1 and "/ToUnicode" in next(iter(fonts.values())).get_object()
+            extracted = page.extract_text()
+            assert extracted == name, (entry.filename, extracted, name)
             images = list(page["/Resources"]["/XObject"].values())
             assert len(images) == 1
             image = images[0].get_object()
@@ -66,6 +74,7 @@ def verify(path, template, count):
         "crcChecked": count,
         "singlePagesChecked": count,
         "actualTextChecked": count,
+        "toUnicodeExtractionChecked": count,
         "artworkChecked": count,
         "artworkSha256": artwork_sha,
         "archiveSha256": sha256,
@@ -75,4 +84,4 @@ def verify(path, template, count):
 
 
 if __name__ == "__main__":
-    print(json.dumps(verify(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]))))
+    print(json.dumps(verify(Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), *sys.argv[4:])))

@@ -208,24 +208,6 @@ async function run(spec, artifact) {
       "fixture preparation",
     );
     artifact.storage = await evaluate("navigator.storage.estimate()");
-    if (process.env.P07_TRACE_IO === "1") {
-      await evaluate(`(() => {
-        const trace = window.abortTrace = {};
-        document.querySelector("#cancel").addEventListener("click", () => {
-          trace.clickedAtMs = performance.now();
-        }, { capture: true, once: true });
-        const prototype = FileSystemDirectoryHandle.prototype;
-        const removeEntry = prototype.removeEntry;
-        prototype.removeEntry = async function (...args) {
-          trace.removeStartedAtMs = performance.now();
-          try {
-            return await removeEntry.apply(this, args);
-          } finally {
-            trace.removeFinishedAtMs = performance.now();
-          }
-        };
-      })()`);
-    }
     const samples = [];
     const started = Date.now();
     const sample = async () =>
@@ -264,12 +246,9 @@ async function run(spec, artifact) {
       artifact.memorySamples = samples;
     }
     const report = artifact.page;
-    if (process.env.P07_TRACE_IO === "1") {
-      artifact.abortTrace = await evaluate("window.abortTrace");
-    }
     assert.equal(report.visibility, "visible");
     assert(report.inputPreserved);
-    if (scenario === "complete") {
+    if (scenario === "complete" || scenario === "fidelity") {
       assert(
         report.downloadOffered && report.outcome === "complete",
         JSON.stringify(report.error),
@@ -290,7 +269,7 @@ async function run(spec, artifact) {
       assert(artifact.cleaned);
       const { stdout } = await command(
         "python",
-        [verify, join(scratch, completed.guid), format, count],
+        [verify, join(scratch, completed.guid), format, count, scenario],
         { timeout: 180000, windowsHide: true },
       );
       artifact.integrity = JSON.parse(stdout);
@@ -303,10 +282,22 @@ async function run(spec, artifact) {
       );
       if (scenario.startsWith("cancel-")) {
         assert.equal(report.outcome, "canceled");
-        assert(
-          report.phases[scenario.slice(7)].count >= 10 &&
-            report.phases[scenario.slice(7)].count < Number(count),
+        const phase = scenario.slice(7);
+        assert.equal(report.cancellation?.phaseAtClick, phase);
+        if (phase === "preparing") {
+          assert.equal(report.phases.preparing.milestone, "embed");
+          assert(!report.phases.generation && !report.phases.packaging);
+        } else {
+          assert(
+            report.phases[phase].count >= 10 &&
+              report.phases[phase].count < Number(count),
+          );
+        }
+        assert.deepEqual(
+          await evaluate("window.cancelAcknowledged"),
+          report.cancellation,
         );
+        assert(report.cleanupMs >= 0);
         assert(report.cancellation?.clickToAckMs >= 0);
         artifact.cancelWithin250ms =
           report.cancellation.clickToAckMs <= 250 &&

@@ -24,13 +24,29 @@ async function inWorker(directory, snapshot, signal, progress) {
   const worker = new Worker(new URL("./worker.js", import.meta.url), {
     type: "module",
   });
-  const onAbort = () => worker.postMessage("cancel");
-  signal.addEventListener("abort", onAbort, { once: true });
+  let onAbort;
   try {
     signal.throwIfAborted();
     return await new Promise((resolve, reject) => {
+      let preparing = true;
+      onAbort = () => {
+        if (preparing) {
+          worker.terminate();
+          reject(signal.reason);
+        } else worker.postMessage("cancel");
+      };
+      signal.addEventListener("abort", onAbort, { once: true });
       worker.onmessage = ({ data }) => {
-        if (data.progress) progress(data.progress);
+        if (data.progress) {
+          progress(data.progress);
+          if (
+            data.progress.phase === "generation" &&
+            data.progress.count === 0
+          ) {
+            preparing = false;
+            worker.postMessage("generate");
+          }
+        }
         if (data.result) resolve(data.result);
         if (data.error)
           reject(
@@ -45,7 +61,7 @@ async function inWorker(directory, snapshot, signal, progress) {
       worker.postMessage({ directory, input: snapshot, scenario });
     });
   } finally {
-    signal.removeEventListener("abort", onAbort);
+    if (onAbort) signal.removeEventListener("abort", onAbort);
     worker.terminate();
   }
 }
@@ -115,6 +131,8 @@ function observeUi() {
 }
 
 start.onclick = async () => {
+  delete window.benchmarkReport;
+  delete window.cancelAcknowledged;
   input.rows[0].name = edit.value;
   const before = JSON.stringify(input);
   const controller = new AbortController();
@@ -124,6 +142,8 @@ start.onclick = async () => {
   let timer;
   let clickAt;
   let dueAt;
+  let phaseAtClick;
+  let currentPhase;
   let cleaned = false;
   let report;
   start.disabled = edit.disabled = true;
@@ -143,17 +163,23 @@ start.onclick = async () => {
   cancel.disabled = false;
   cancel.onclick = () => {
     clickAt = performance.now();
+    phaseAtClick = currentPhase;
     cancel.disabled = true;
     status.textContent = "Canceling";
     controller.abort();
   };
-  function progress({ phase, count, bytes }) {
+  function progress(event) {
+    const { phase, count, bytes, milestone } = event;
     if (!download.hidden) throw new Error("Output exposed before seal");
-    phases[phase] = { count, bytes };
+    phases[phase] = { count, bytes, milestone };
     if (controller.signal.aborted) return;
+    currentPhase = phase;
     ui.mark(phase);
     status.textContent = `${phase} ${count}`;
-    if (count === 10 && scenario === `cancel-${phase}`) {
+    if (
+      (count === 10 || milestone === "embed") &&
+      scenario === `cancel-${phase}`
+    ) {
       dueAt = performance.now() + 10;
       timer = setTimeout(() => cancel.click(), 10);
     }
@@ -182,21 +208,29 @@ start.onclick = async () => {
     release.onclick = window.releaseBenchmark;
     report = { outcome: "complete", measures };
   } catch (error) {
-    ui.mark("cleanup");
-    await clearFiles();
-    const now = performance.now();
-    if (clickAt !== undefined) {
+    const outcome = error.name === "AbortError" ? "canceled" : "failed";
+    if (clickAt !== undefined && outcome === "canceled") {
+      edit.disabled = false;
+      status.textContent = outcome;
+      const now = performance.now();
       cancellation = {
+        phaseAtClick,
         clickToAckMs: now - clickAt,
         dueToAckMs: dueAt === undefined ? undefined : now - dueAt,
         timerDelayMs: dueAt === undefined ? undefined : clickAt - dueAt,
       };
+      window.cancelAcknowledged = cancellation;
     }
+    ui.mark("cleanup");
+    const cleanupStarted = performance.now();
+    await clearFiles();
+    const cleanupMs = performance.now() - cleanupStarted;
     start.disabled = edit.disabled = false;
     report = {
-      outcome: error.name === "AbortError" ? "canceled" : "failed",
+      outcome,
       error: { name: error.name, message: error.message },
       cancellation,
+      cleanupMs,
     };
   } finally {
     clearTimeout(timer);
