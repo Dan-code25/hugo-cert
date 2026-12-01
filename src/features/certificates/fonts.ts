@@ -1,6 +1,8 @@
-import type { CertificateFont } from "@/features/certificates/types/certificate-font";
+import type { CertificateFont } from "@/features/certificates/types/certificate-font.types";
 
-const fontBaseUrl = `${import.meta.env.BASE_URL}fonts/`;
+const baseUrl = import.meta.env.BASE_URL;
+const separator = baseUrl && !baseUrl.endsWith("/") ? "/" : "";
+const fontBaseUrl = `${baseUrl}${separator}fonts/`;
 
 export const CERTIFICATE_FONTS = [
   {
