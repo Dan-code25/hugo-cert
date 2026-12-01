@@ -1,8 +1,13 @@
 // @vitest-environment node
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 const eslint = new ESLint();
+
+// Load the config and plugins outside the per-test timeout.
+beforeAll(async () => {
+  await eslint.calculateConfigForFile("src/app/AppProviders.tsx");
+}, 15_000);
 
 // Exercise the real config, so changes to globs/rules cannot silently open the boundary.
 describe.each([
