@@ -23,7 +23,7 @@ export function Button({
   return (
     <button
       {...props}
-      type={type}
+      type={busy ? "button" : type}
       disabled={disabled}
       aria-busy={busy || undefined}
       aria-disabled={busy || undefined}

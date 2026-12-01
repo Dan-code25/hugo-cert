@@ -32,7 +32,7 @@ export function Checkbox({
           aria-label={ariaLabel}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={accessibleDescription || undefined}
-          className={`size-5 shrink-0 cursor-inherit accent-ink ${className}`}
+          className={`size-5 shrink-0 cursor-[inherit] accent-ink ${className}`}
         />
         {label}
       </label>

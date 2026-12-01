@@ -22,32 +22,37 @@ export function TextField({
     .join(" ");
 
   return (
-    <div className="grid min-w-0 gap-2 wrap-anywhere">
-      <label htmlFor={inputId} className="text-sm font-medium">
+    <div className="grid min-w-0 gap-2">
+      <label htmlFor={inputId} className="text-sm font-medium wrap-anywhere">
         {label}
       </label>
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <input
           {...props}
           id={inputId}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={description || undefined}
-          className={`min-h-(--control-min-height) w-full min-w-0 rounded-(--control-radius) border border-(--field-border) bg-(--field-background) px-3 py-2 text-base aria-invalid:border-(--field-invalid-border) disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted read-only:bg-surface-secondary ${className}`}
+          className={`min-h-(--control-min-height) min-w-0 flex-1 rounded-(--control-radius) border border-(--field-border) bg-(--field-background) px-3 py-2 text-base aria-invalid:border-(--field-invalid-border) disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted read-only:bg-surface-secondary ${className}`}
         />
         {unit && (
-          <span id={unitId} className="text-sm text-muted">
+          <span
+            id={unitId}
+            className="shrink-0 text-sm whitespace-nowrap text-muted"
+          >
             {unit}
           </span>
         )}
-        {trailing}
+        {trailing != null && (
+          <div className="max-w-full shrink-0">{trailing}</div>
+        )}
       </div>
       {error && (
-        <p id={errorId} className="text-sm text-error">
+        <p id={errorId} className="text-sm wrap-anywhere text-error">
           {error}
         </p>
       )}
       {helpText && (
-        <p id={helpId} className="text-sm text-muted">
+        <p id={helpId} className="text-sm wrap-anywhere text-muted">
           {helpText}
         </p>
       )}

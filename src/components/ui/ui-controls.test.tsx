@@ -6,12 +6,14 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { SelectField } from "@/components/ui/SelectField";
 import { TextField } from "@/components/ui/TextField";
 
-it("keeps the busy action named and prevents clicks and form submission", async () => {
+it("keeps the busy action named and blocks explicit and implicit form submission", async () => {
   const user = userEvent.setup();
   const onClick = vi.fn();
   const onSubmit = vi.fn((event) => event.preventDefault());
   render(
     <form onSubmit={onSubmit}>
+      <TextField label="Title" />
+      <TextField label="Subtitle" />
       <Button type="submit" busy onClick={onClick}>
         Save changes
       </Button>
@@ -20,10 +22,14 @@ it("keeps the busy action named and prevents clicks and form submission", async 
 
   const button = screen.getByRole("button", { name: "Save changes" });
   expect(button).toHaveAttribute("aria-busy", "true");
+  await user.click(screen.getByRole("textbox", { name: "Title" }));
+  await user.keyboard("{Enter}");
   await user.click(button);
+  expect(button).toHaveFocus();
   await user.keyboard("{Enter}");
   expect(onClick).not.toHaveBeenCalled();
   expect(onSubmit).not.toHaveBeenCalled();
+  expect(button).toHaveAttribute("type", "button");
 });
 
 it("prevents disabled button clicks and invokes the action when enabled", async () => {
@@ -46,10 +52,19 @@ it("prevents disabled button clicks and invokes the action when enabled", async 
 
 it("associates text field help and adds or removes the error as invalidity changes", () => {
   const { rerender } = render(
-    <TextField label="Width" helpText="Use a whole number." />,
+    <TextField
+      label="Width"
+      helpText="Use a whole number."
+      unit="mm"
+      trailing={<Button>Show</Button>}
+    />,
   );
   const input = screen.getByLabelText("Width");
-  expect(input).toHaveAccessibleDescription("Use a whole number.");
+  expect(input).toHaveAccessibleDescription("Use a whole number. mm");
+  expect(screen.getByText("mm")).toHaveClass("shrink-0", "whitespace-nowrap");
+  expect(
+    screen.getByRole("button", { name: "Show" }).parentElement,
+  ).toHaveClass("shrink-0");
   expect(input).not.toBeInvalid();
 
   rerender(
