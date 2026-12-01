@@ -1,1 +1,116 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Inter Variable";
+  src: url("/fonts/inter/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* Primitives */
+  --coral: #f26c4f;
+  --navy: #0f1f37;
+  --white: #ffffff;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-300: #cbd5e1;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --green-50: #f0fdf4;
+  --green-800: #166534;
+  --amber-50: #fffbeb;
+  --amber-800: #92400e;
+  --red-50: #fef2f2;
+  --red-700: #b91c1c;
+}
+
+/* Semantic tokens exposed to Tailwind utilities and plain CSS. */
+@theme static {
+  --color-action: var(--coral);
+  --color-on-action: var(--navy);
+  --color-ink: var(--navy);
+  --color-link: var(--navy);
+  --color-focus: var(--navy);
+  --color-focus-offset: var(--white);
+  --color-surface: var(--white);
+  --color-workspace: var(--slate-50);
+  --color-surface-secondary: var(--slate-100);
+  --color-muted: var(--slate-600);
+  --color-divider: var(--slate-300);
+  --color-control-border: var(--slate-500);
+  --color-success: var(--green-800);
+  --color-success-surface: var(--green-50);
+  --color-warning: var(--amber-800);
+  --color-warning-surface: var(--amber-50);
+  --color-error: var(--red-700);
+  --color-error-surface: var(--red-50);
+  --color-inverse: var(--white);
+
+  --font-sans:
+    "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-step: 1.5rem;
+  --text-step--line-height: 1.25;
+  --text-step--font-weight: 600;
+  --text-page: 2rem;
+  --text-page--line-height: 1.25;
+  --text-page--font-weight: 600;
+
+  --spacing: 0.25rem;
+  --spacing-control: 2.75rem;
+  --radius-surface: 0.5rem;
+  --default-transition-duration: 150ms;
+}
+
+:root {
+  /* Component tokens */
+  --panel-background: var(--color-surface);
+  --panel-border: var(--color-divider);
+  --panel-radius: var(--radius-surface);
+  --control-min-height: var(--spacing-control);
+  --control-radius: var(--radius-surface);
+  --primary-button-background: var(--color-action);
+  --primary-button-text: var(--color-on-action);
+  --primary-button-border: var(--color-ink);
+  --secondary-button-background: var(--color-surface);
+  --secondary-button-text: var(--color-ink);
+  --secondary-button-border: var(--color-ink);
+  --field-background: var(--color-surface);
+  --field-border: var(--color-control-border);
+  --field-invalid-border: var(--color-error);
+  --focus-width: 2px;
+  --focus-offset: 2px;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-workspace);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+    box-shadow: 0 0 0 var(--focus-offset) var(--color-focus-offset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
