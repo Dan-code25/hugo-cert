@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { TextField } from "@/components/ui/TextField";
 import { AuthCard } from "@/features/auth/components/AuthCard";
+import { PasswordVisibilityButton } from "@/features/auth/components/PasswordVisibilityButton";
 import type { SignInFormProps } from "@/features/auth/types/auth-views.types";
 
 export function SignInForm(props: SignInFormProps) {
@@ -30,20 +31,17 @@ export function SignInForm(props: SignInFormProps) {
         name="password"
         type={showPassword ? "text" : "password"}
         autoComplete="current-password"
-        className="basis-32"
         required
         value={props.password}
         onChange={(event) => props.onPasswordChange(event.currentTarget.value)}
         error={props.fieldErrors?.password}
-        trailing={
-          <Button
-            type="button"
-            variant="secondary"
-            aria-pressed={showPassword}
-            onClick={props.onTogglePassword}
-          >
-            Show password
-          </Button>
+        endAdornment={
+          <PasswordVisibilityButton
+            label="Show password"
+            showPassword={showPassword}
+            onTogglePassword={props.onTogglePassword}
+            disabled={submitting}
+          />
         }
       />
       {submitError && <InlineAlert severity="error">{submitError}</InlineAlert>}

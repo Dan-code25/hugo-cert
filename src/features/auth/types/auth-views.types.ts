@@ -21,6 +21,11 @@ type PasswordFields = {
   showPassword: boolean;
   onTogglePassword: () => void;
 };
+export type PasswordVisibilityButtonProps = Pick<
+  PasswordFields,
+  "showPassword" | "onTogglePassword"
+> & { label: string; disabled?: boolean };
+
 export type SignInFormProps = EmailFields &
   PasswordFields & {
     onSubmit: () => void;

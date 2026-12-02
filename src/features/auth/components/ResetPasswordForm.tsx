@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { TextField } from "@/components/ui/TextField";
 import { AuthCard } from "@/features/auth/components/AuthCard";
+import { PasswordVisibilityButton } from "@/features/auth/components/PasswordVisibilityButton";
 import type { ResetPasswordFormProps } from "@/features/auth/types/auth-views.types";
 
 const errors = {
@@ -39,6 +40,14 @@ export function ResetPasswordForm(props: ResetPasswordFormProps) {
         onChange={(event) => props.onPasswordChange(event.currentTarget.value)}
         error={props.fieldErrors?.password}
         helpText="Use at least 8 characters, including lowercase letters, uppercase letters, digits, and symbols."
+        endAdornment={
+          <PasswordVisibilityButton
+            label="Show passwords"
+            showPassword={showPassword}
+            onTogglePassword={props.onTogglePassword}
+            disabled={busy}
+          />
+        }
       />
       <TextField
         label="Confirm password"
@@ -53,14 +62,6 @@ export function ResetPasswordForm(props: ResetPasswordFormProps) {
         }
         error={props.fieldErrors?.confirmPassword}
       />
-      <Button
-        variant="secondary"
-        disabled={busy}
-        aria-pressed={showPassword}
-        onClick={props.onTogglePassword}
-      >
-        Show passwords
-      </Button>
       <Button type="submit" busy={busy}>
         {title}
       </Button>

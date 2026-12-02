@@ -47,6 +47,9 @@ it("preserves sign-in input on failure and guards busy submit", async () => {
   rerender(<SignInForm {...props} {...errors} showPassword submitting />);
   expect(field).toHaveAttribute("type", "text");
   expect(button("Show password")).toHaveAttribute("aria-pressed", "true");
+  expect(button("Show password")).toBeDisabled();
+  await userEvent.click(button("Show password"));
+  expect(onTogglePassword).toHaveBeenCalledOnce();
   expect(getByLabelText("Email")).toHaveValue(email.email);
   expect(getByLabelText("Email")).toHaveAccessibleDescription("Check email.");
   expect(field).toHaveAccessibleDescription("Check password.");
@@ -92,6 +95,11 @@ it("shows password setup mode, rules, link validation and errors", () => {
   expect(heading("Set password")).toBeVisible();
   expect(button("Set password")).toHaveAttribute("aria-busy", "true");
   expect(button("Show passwords")).toHaveAttribute("aria-pressed", "false");
+  expect(button("Show passwords")).toBeDisabled();
+  const newPassword = getByLabelText("New password");
+  const confirmPassword = getByLabelText("Confirm password");
+  expect(newPassword).toHaveAttribute("type", "password");
+  expect(confirmPassword).toHaveAttribute("type", "password");
   expect(getByRole("status")).toHaveTextContent(/checking.*link/i);
   submit("Set password");
   expect(onSubmit).not.toHaveBeenCalled();
@@ -103,6 +111,8 @@ it("shows password setup mode, rules, link validation and errors", () => {
   expect(heading("Reset password")).toBeVisible();
   expect(button("Reset password")).toBeEnabled();
   expect(button("Show passwords")).toHaveAttribute("aria-pressed", "true");
+  expect(newPassword).toHaveAttribute("type", "text");
+  expect(confirmPassword).toHaveAttribute("type", "text");
   expect(getByLabelText("New password")).toHaveAccessibleDescription(
     "Use at least 8 characters, including lowercase letters, uppercase letters, digits, and symbols.",
   );
