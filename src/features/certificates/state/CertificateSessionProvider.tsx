@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
 } from "react";
@@ -34,14 +35,13 @@ export function CertificateSessionProvider({ children }: PropsWithChildren) {
       dispatch({ type: "record_work", userId, stepReadiness }),
     [],
   );
-  const setStepReadiness = useCallback(
-    (step: CertificateStep, ready: boolean) => {
-      dispatch({ type: "set_step_readiness", step, ready });
-    },
-    [],
+  const setStepReadiness = useCallback<
+    CertificateSessionContextValue["setStepReadiness"]
+  >((step, ready) => dispatch({ type: "set_step_readiness", step, ready }), []);
+  const resolveStep = useCallback(
+    (step: CertificateStep) => resolveAccessibleStep(state, step),
+    [state],
   );
-  const resolveStep = (step: CertificateStep) =>
-    resolveAccessibleStep(state, step);
 
   const registerObjectUrl = useCallback((url: string) => {
     objectUrls.current.add(url);
@@ -60,19 +60,30 @@ export function CertificateSessionProvider({ children }: PropsWithChildren) {
 
   useEffect(() => revokeAllObjectUrls, [revokeAllObjectUrls]);
 
+  const value = useMemo(
+    () => ({
+      state,
+      setStep,
+      recordWork,
+      setStepReadiness,
+      resolveStep,
+      resetSession,
+      registerObjectUrl,
+      revokeObjectUrl,
+    }),
+    [
+      state,
+      setStep,
+      recordWork,
+      setStepReadiness,
+      resolveStep,
+      resetSession,
+      registerObjectUrl,
+      revokeObjectUrl,
+    ],
+  );
   return (
-    <CertificateSessionContext
-      value={{
-        state,
-        setStep,
-        recordWork,
-        setStepReadiness,
-        resolveStep,
-        resetSession,
-        registerObjectUrl,
-        revokeObjectUrl,
-      }}
-    >
+    <CertificateSessionContext value={value}>
       {children}
     </CertificateSessionContext>
   );

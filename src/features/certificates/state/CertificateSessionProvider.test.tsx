@@ -36,6 +36,7 @@ it("revokes each registered URL at most once and ignores unregistered URLs", () 
 
 it("synchronously revokes all URLs on reset and clears work without reusing a revision", () => {
   const { result, unmount } = renderSession();
+  const { state: initial } = result.current;
   act(() => {
     result.current.recordWork("organizer-a", { setup: true });
     result.current.setStepReadiness("names", true);
@@ -53,16 +54,11 @@ it("synchronously revokes all URLs on reset and clears work without reusing a re
   });
 
   expect(result.current.state).toEqual({
+    ...initial,
     ownerUserId: null,
     activeStep: "setup",
     hasWork: false,
     revision: revision + 1,
-    stepReadiness: {
-      setup: false,
-      names: false,
-      layout: false,
-      preview: false,
-    },
   });
   expect(result.current.resolveStep("layout").step).toBe("setup");
   unmount();
@@ -72,9 +68,15 @@ it("synchronously revokes all URLs on reset and clears work without reusing a re
   ]);
 });
 
-it("revokes URLs still registered when the provider unmounts", () => {
-  const { result, unmount } = renderSession();
-  result.current.registerObjectUrl("blob:template");
+it("keeps the session and registered URLs across StrictMode rerenders", () => {
+  const { result, rerender, unmount } = renderHook(useCertificateSession, {
+    wrapper: CertificateSessionProvider,
+    reactStrictMode: true,
+  });
+  const session = result.current;
+  session.registerObjectUrl("blob:template");
+  rerender();
+  expect(result.current).toBe(session);
   expect(revokeObjectURL).not.toHaveBeenCalled();
 
   unmount();

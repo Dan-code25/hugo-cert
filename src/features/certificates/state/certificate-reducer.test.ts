@@ -5,10 +5,20 @@ import {
   resolveAccessibleStep,
 } from "@/features/certificates/state/certificate-reducer";
 
+it.each(["", " \t "])("ignores an empty owner ID (%j)", (userId) => {
+  const state = certificateReducer(initial, { type: "record_work", userId });
+  expect(state).toBe(initial);
+  expect(state).toMatchObject({
+    ownerUserId: null,
+    hasWork: false,
+    revision: 0,
+  });
+});
+
 it("locks ownership on first work and increases revisions through reset", () => {
   const claimed = certificateReducer(initial, {
     type: "record_work",
-    userId: "organizer-a",
+    userId: " organizer-a \t",
   });
   const edited = certificateReducer(claimed, {
     type: "record_work",
@@ -34,33 +44,29 @@ it("locks ownership on first work and increases revisions through reset", () => 
   expect(newWork.ownerUserId).toBe("organizer-b");
 });
 
-it.each(["layout", "preview"] as const)(
-  "redirects a direct jump to %s to the first unmet prerequisite",
-  (requestedStep) => {
-    const setupReady = certificateReducer(initial, {
-      type: "set_step_readiness",
-      step: "setup",
-      ready: true,
-    });
+it.each([
+  ["names", "setup"],
+  ["layout", "setup"],
+  ["preview", "setup"],
+  ["layout", "names"],
+  ["preview", "names"],
+] as const)("redirects %s to unmet %s", (step, prerequisite) => {
+  const state = certificateReducer(initial, {
+    type: "set_step_readiness",
+    step: "setup",
+    ready: prerequisite === "names",
+  });
+  expect(resolveAccessibleStep(state, step)).toEqual({
+    step: prerequisite,
+    redirectedFrom: step,
+    reason: expect.stringMatching(new RegExp(prerequisite, "i")),
+  });
+  expect(certificateReducer(state, { type: "set_step", step }).activeStep).toBe(
+    prerequisite,
+  );
+});
 
-    expect(resolveAccessibleStep(initial, requestedStep)).toEqual({
-      step: "setup",
-      redirectedFrom: requestedStep,
-      reason: expect.stringContaining("Setup"),
-    });
-    expect(resolveAccessibleStep(setupReady, requestedStep)).toEqual({
-      step: "names",
-      redirectedFrom: requestedStep,
-      reason: expect.stringContaining("Names"),
-    });
-    expect(
-      certificateReducer(setupReady, { type: "set_step", step: requestedStep })
-        .activeStep,
-    ).toBe("names");
-  },
-);
-
-it("allows Back to completed steps and Setup without changing work or revision", () => {
+it("retains work on Back and blocks forward entry when layout becomes unready", () => {
   const edited = certificateReducer(initial, {
     type: "record_work",
     userId: "organizer-a",
@@ -70,12 +76,23 @@ it("allows Back to completed steps and Setup without changing work or revision",
     type: "set_step",
     step: "preview",
   });
+  const blocked = certificateReducer(preview, {
+    type: "set_step_readiness",
+    step: "layout",
+    ready: false,
+  });
+  expect(blocked).toEqual({
+    ...preview,
+    stepReadiness: { ...preview.stepReadiness, layout: false },
+    revision: preview.revision + 1,
+  });
+  expect(resolveAccessibleStep(blocked, "preview").step).toBe("layout");
+
   const layout = certificateReducer(preview, {
     type: "set_step",
     step: "layout",
   });
   const setup = certificateReducer(layout, { type: "set_step", step: "setup" });
-
   expect(preview.activeStep).toBe("preview");
   expect(layout.activeStep).toBe("layout");
   expect(setup).toEqual(edited);

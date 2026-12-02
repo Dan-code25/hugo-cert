@@ -54,14 +54,17 @@ export function certificateReducer(
       const { step } = resolveAccessibleStep(state, action.step);
       return step === state.activeStep ? state : { ...state, activeStep: step };
     }
-    case "record_work":
+    case "record_work": {
+      const userId = action.userId.trim();
+      if (state.ownerUserId === null && !userId) return state;
       return {
         ...state,
-        ownerUserId: state.ownerUserId ?? action.userId,
+        ownerUserId: state.ownerUserId ?? userId,
         hasWork: true,
         stepReadiness: { ...state.stepReadiness, ...action.stepReadiness },
         revision: state.revision + 1,
       };
+    }
     case "set_step_readiness":
       return {
         ...state,
