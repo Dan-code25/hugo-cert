@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { TextField } from "@/components/ui/TextField";
-import { AuthCard } from "@/features/auth/components/SignInForm";
+import { AuthCard } from "@/features/auth/components/AuthCard";
 import type { ForgotPasswordFormProps } from "@/features/auth/types/auth-views.types";
 
 export function ForgotPasswordForm(props: ForgotPasswordFormProps) {

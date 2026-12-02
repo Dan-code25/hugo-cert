@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button";
-import { AuthCard } from "@/features/auth/components/SignInForm";
+import { AuthCard } from "@/features/auth/components/AuthCard";
 import type { LinkProblemViewProps } from "@/features/auth/types/auth-views.types";
 
 export function LinkProblemView(props: LinkProblemViewProps) {

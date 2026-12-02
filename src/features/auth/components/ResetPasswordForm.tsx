@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { TextField } from "@/components/ui/TextField";
-import { AuthCard } from "@/features/auth/components/SignInForm";
+import { AuthCard } from "@/features/auth/components/AuthCard";
 import type { ResetPasswordFormProps } from "@/features/auth/types/auth-views.types";
 
 const errors = {
@@ -59,7 +59,7 @@ export function ResetPasswordForm(props: ResetPasswordFormProps) {
         aria-pressed={showPassword}
         onClick={props.onTogglePassword}
       >
-        {showPassword ? "Hide passwords" : "Show passwords"}
+        Show passwords
       </Button>
       <Button type="submit" busy={busy}>
         {title}
