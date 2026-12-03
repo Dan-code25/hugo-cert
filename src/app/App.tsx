@@ -1,6 +1,11 @@
-import { useRef, useState } from "react";
-import type { ResetProps, SignInProps } from "@/app/types/app.types";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type {
+  ResetProps,
+  SignInProps,
+  WorkspaceProps,
+} from "@/app/types/app.types";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { ForgotPasswordForm } from "@/features/auth/components/ForgotPasswordForm";
@@ -14,12 +19,68 @@ import type {
   ResetPasswordFormProps,
 } from "@/features/auth/types/auth-views.types";
 import { useCertificateSession } from "@/features/certificates/hooks/use-certificate-session";
+import {
+  CERTIFICATE_STEP_LABELS,
+  CERTIFICATE_STEPS,
+} from "@/features/certificates/state/certificate-reducer";
+import type { CertificateStep } from "@/features/certificates/types/certificate-session.types";
 
 const passwordSymbols = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
+const clearWorkLabel = "Clear work and start new session";
+const keepOrganizer = "Your current organizer sign-in will be kept.";
+const remoteSignOutError = "Remote sign-out could not be confirmed.";
+const reauthCopy = {
+  title: "Sign in again",
+  description: "Sign in again to continue. Your work is retained in this tab.",
+  notice:
+    "Open any password recovery link in another tab, then return here to sign in.",
+};
 
-function SignInScreen({ onSignedIn, ...props }: SignInProps) {
+function writeStep(step: CertificateStep, replace = true) {
+  const url = new URL(location.href);
+  url.searchParams.set("step", step);
+  if (url.href === location.href) return;
+  if (replace) history.replaceState(history.state, "", url);
+  else history.pushState(history.state, "", url);
+}
+
+function Workspace(props: WorkspaceProps) {
+  const {
+    organizerEmail,
+    activeStep,
+    redirectNotice,
+    onSelectStep,
+    onSignOut,
+  } = props;
+  return (
+    <section className="grid gap-4 rounded-surface border border-divider bg-surface p-6 wrap-anywhere">
+      <h1 className="text-page">Hugo Certificate Generator</h1>
+      <p className="text-muted">{organizerEmail}</p>
+      <Button variant="secondary" onClick={onSignOut}>
+        Sign out
+      </Button>
+      <nav aria-label="Certificate steps" className="grid gap-2">
+        {CERTIFICATE_STEPS.map((step) => (
+          <Button
+            key={step}
+            variant={activeStep === step ? "primary" : "secondary"}
+            aria-current={activeStep === step ? "step" : undefined}
+            onClick={() => onSelectStep(step)}
+          >
+            {CERTIFICATE_STEP_LABELS[step]}
+          </Button>
+        ))}
+      </nav>
+      {redirectNotice && (
+        <InlineAlert severity="info">{redirectNotice}</InlineAlert>
+      )}
+    </section>
+  );
+}
+
+function SignInScreen(props: SignInProps) {
   const { setEmail, setPassword, setShowPassword, submit, ...fields } =
-    useSignIn(onSignedIn);
+    useSignIn();
   return (
     <SignInForm
       {...props}
@@ -121,12 +182,83 @@ function ResetScreen({ onSave, ...props }: ResetProps) {
 
 function AppScreen() {
   const auth = useAuth();
-  const { resetSession } = useCertificateSession();
+  const { state, resetSession, resolveStep, setStep } = useCertificateSession();
+  const { activeStep, hasWork, ownerUserId } = state;
   const [recovering, setRecovering] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
-  const [remoteSignOutConfirmed, setRemoteSignOutConfirmed] =
-    useState<boolean>();
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
+  const [signOutWarning, setSignOutWarning] = useState("");
+  const [redirectNotice, setRedirectNotice] = useState<string | null>(null);
+  const [confirmFor, setConfirmFor] = useState<string>();
+  const canEnter = !auth.linkProblem && !auth.passwordSetup && !busy;
+  const organizer =
+    canEnter && auth.status === "authenticated" ? auth.user : null;
+  const organizerId = organizer?.id ?? null;
+  const [prevOrganizerId, setPrevOrganizerId] = useState(organizerId);
+  if (organizerId !== prevOrganizerId) {
+    setPrevOrganizerId(organizerId);
+    setConfirmFor(undefined);
+    if (organizerId !== null) {
+      setSignOutWarning("");
+      setPasswordUpdated(false);
+      setRecovering(false);
+    }
+  }
+  const mismatch =
+    organizer !== null && ownerUserId !== null && ownerUserId !== organizer.id;
+  const workspaceActive = organizer !== null && !mismatch;
+
+  function selectStep(requested: CertificateStep, replace = false) {
+    const { step, reason } = resolveStep(requested);
+    setStep(step);
+    setRedirectNotice(reason);
+    writeStep(step, replace || step === activeStep);
+  }
+
+  const syncFromLocation = useEffectEvent((opening: boolean) => {
+    if (!workspaceActive) return;
+    if (opening && hasWork) {
+      writeStep(activeStep);
+      return;
+    }
+    const requested = new URLSearchParams(location.search).get("step");
+    selectStep(
+      CERTIFICATE_STEPS.find((step) => step === requested) ?? "setup",
+      true,
+    );
+  });
+
+  useEffect(() => {
+    if (!workspaceActive) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (active) syncFromLocation(true);
+    });
+    const onPopState = () => syncFromLocation(false);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      active = false;
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [workspaceActive]);
+
+  useEffect(() => {
+    if (!hasWork) return;
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
+  }, [hasWork]);
+
+  function clearSession() {
+    resetSession();
+    setConfirmFor(undefined);
+    writeStep("setup");
+    setRedirectNotice(null);
+  }
 
   async function runAuthAction<T>(action: () => Promise<T>) {
     if (pending.current) return;
@@ -145,7 +277,10 @@ function AppScreen() {
       try {
         const result = await auth.updatePassword(password);
         if (result.status === "updated") {
-          setRemoteSignOutConfirmed(result.remoteSignOutConfirmed);
+          setPasswordUpdated(true);
+          setSignOutWarning(
+            result.remoteSignOutConfirmed ? "" : remoteSignOutError,
+          );
           setRecovering(false);
         }
         return result;
@@ -157,8 +292,16 @@ function AppScreen() {
 
   function signOut(clearWork = false) {
     return runAuthAction(async () => {
-      if (clearWork) resetSession();
-      await auth.signOut();
+      if (clearWork) clearSession();
+      const result = await auth.signOut();
+      const warning = clearWork
+        ? `Local work cleared. ${remoteSignOutError}`
+        : hasWork
+          ? `${remoteSignOutError} Retained work is still in this tab.`
+          : remoteSignOutError;
+      setSignOutWarning((previous) =>
+        result.remoteConfirmed ? "" : previous || warning,
+      );
     });
   }
 
@@ -200,33 +343,76 @@ function AppScreen() {
         onBackToSignIn={() => void signOut()}
       />
     );
-  if (auth.status === "authenticated" && auth.user)
+  if (organizer) {
+    const confirmLabel = mismatch ? clearWorkLabel : "Sign out";
+    const confirmation = `${mismatch ? "clear" : "sign-out"}:${organizer.id}`;
     return (
-      <section className="grid gap-4 rounded-surface border border-divider bg-surface p-6 wrap-anywhere">
-        <h1 className="text-page">Hugo Certificate Generator</h1>
-        <p className="text-muted">{auth.user.email}</p>
-        <Button variant="secondary" onClick={() => void signOut(true)}>
-          Sign out
-        </Button>
-      </section>
+      <>
+        {mismatch ? (
+          <AuthCard
+            title="Identity mismatch"
+            description="The certificate work in this tab belongs to another organizer."
+          >
+            <Button onClick={() => void signOut()}>
+              Sign in as original organizer
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => setConfirmFor(confirmation)}
+            >
+              {clearWorkLabel}
+            </Button>
+          </AuthCard>
+        ) : (
+          <Workspace
+            organizerEmail={organizer.email}
+            activeStep={activeStep}
+            redirectNotice={redirectNotice}
+            onSelectStep={selectStep}
+            onSignOut={() =>
+              hasWork ? setConfirmFor(confirmation) : void signOut(true)
+            }
+          />
+        )}
+        <ConfirmDialog
+          open={confirmFor === confirmation}
+          title={mismatch ? "Clear retained work?" : "Sign out?"}
+          confirmLabel={confirmLabel}
+          lossSummary="The retained open-tab certificate work will be cleared."
+          retainedSummary={mismatch ? keepOrganizer : undefined}
+          onCancel={() => setConfirmFor(undefined)}
+          onConfirm={() => {
+            if (mismatch) clearSession();
+            else void signOut(true);
+          }}
+        />
+      </>
     );
+  }
   if (recovering)
     return <RecoveryScreen onBackToSignIn={() => setRecovering(false)} />;
 
-  const notice =
-    remoteSignOutConfirmed !== undefined
-      ? "Password updated. Sign in with your new password."
-      : undefined;
+  const reauthenticating = auth.status === "expired" || hasWork;
+  const notice = passwordUpdated
+    ? "Password updated. Sign in with your new password."
+    : undefined;
   return (
     <>
-      {remoteSignOutConfirmed === false && (
-        <InlineAlert severity="warning" role="alert">
-          Remote sign-out could not be confirmed.
+      {signOutWarning && (
+        <InlineAlert
+          severity="warning"
+          role="alert"
+          action={
+            <Button variant="secondary" onClick={() => void signOut()}>
+              Retry remote sign-out
+            </Button>
+          }
+        >
+          {signOutWarning}
         </InlineAlert>
       )}
       <SignInScreen
-        notice={notice}
-        onSignedIn={() => setRemoteSignOutConfirmed(undefined)}
+        {...(reauthenticating ? reauthCopy : { notice })}
         onForgotPassword={() => setRecovering(true)}
       />
     </>
