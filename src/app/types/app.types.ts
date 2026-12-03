@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import type { PasswordUpdateResult } from "@/features/auth/types/auth.types";
 import type {
   ResetPasswordFormProps,
+  SavePassword,
   SignInFormProps,
 } from "@/features/auth/types/auth-views.types";
 
@@ -10,7 +10,7 @@ export type ResetProps = Pick<
   ResetPasswordFormProps,
   "mode" | "status" | "onBackToSignIn"
 > & {
-  onSave(password: string): Promise<PasswordUpdateResult | undefined>;
+  onSave: SavePassword;
 };
 export type SignInProps = Pick<
   SignInFormProps,

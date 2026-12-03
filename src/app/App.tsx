@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ResetProps, SignInProps } from "@/app/types/app.types";
 import { Button } from "@/components/ui/Button";
@@ -10,17 +10,14 @@ import { LinkProblemView } from "@/features/auth/components/LinkProblemView";
 import { ResetPasswordForm } from "@/features/auth/components/ResetPasswordForm";
 import { SignInForm } from "@/features/auth/components/SignInForm";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { useForgotPassword } from "@/features/auth/hooks/use-forgot-password";
+import { useResetPassword } from "@/features/auth/hooks/use-reset-password";
 import { useSignIn } from "@/features/auth/hooks/use-sign-in";
-import type {
-  ForgotPasswordFormProps,
-  ResetPasswordFormProps,
-} from "@/features/auth/types/auth-views.types";
+import type { ForgotPasswordFormProps } from "@/features/auth/types/auth-views.types";
 import { CertificateWorkspace } from "@/features/certificates/CertificateWorkspace";
 import { useCertificateSession } from "@/features/certificates/hooks/use-certificate-session";
-import { CERTIFICATE_STEPS } from "@/features/certificates/state/certificate-reducer";
-import type { CertificateStep } from "@/features/certificates/types/certificate-session.types";
+import { useStepHistory } from "@/features/certificates/hooks/use-step-history";
 
-const passwordSymbols = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
 const clearWorkLabel = "Clear work and start new session";
 const keepOrganizer = "Your current organizer sign-in will be kept.";
 const remoteSignOutError = "Remote sign-out could not be confirmed.";
@@ -30,14 +27,6 @@ const reauthCopy = {
   notice:
     "Open any password recovery link in another tab, then return here to sign in.",
 };
-
-function writeStep(step: CertificateStep, replace = true) {
-  const url = new URL(location.href);
-  url.searchParams.set("step", step);
-  if (url.href === location.href) return;
-  if (replace) history.replaceState(history.state, "", url);
-  else history.pushState(history.state, "", url);
-}
 
 function authPage(content: ReactNode) {
   return (
@@ -67,100 +56,24 @@ function SignInScreen(props: SignInProps) {
 function RecoveryScreen(
   props: Pick<ForgotPasswordFormProps, "onBackToSignIn">,
 ) {
-  const { requestPasswordRecovery } = useAuth();
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<
-    ForgotPasswordFormProps["status"] | "invalid"
-  >("idle");
-  const pending = useRef(false);
-
-  async function submit() {
-    if (pending.current) return;
-    const address = email.trim();
-    if (!/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(address)) {
-      setStatus("invalid");
-      return;
-    }
-    pending.current = true;
-    setStatus("submitting");
-    try {
-      const result = await requestPasswordRecovery(address, location.origin);
-      setStatus(result.status);
-    } catch {
-      setStatus("failed");
-    } finally {
-      pending.current = false;
-    }
-  }
-
-  return (
-    <ForgotPasswordForm
-      {...props}
-      email={email}
-      emailError={
-        status === "invalid" ? "Enter a valid email address." : undefined
-      }
-      status={status === "invalid" ? "idle" : status}
-      onEmailChange={setEmail}
-      onSubmit={submit}
-    />
-  );
+  const fields = useForgotPassword();
+  return <ForgotPasswordForm {...props} {...fields} />;
 }
 
 function ResetScreen({ onSave, ...props }: ResetProps) {
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [fieldErrors, setFieldErrors] =
-    useState<ResetPasswordFormProps["fieldErrors"]>();
-  const [submitError, setSubmitError] =
-    useState<ResetPasswordFormProps["submitError"]>();
-
-  async function submit() {
-    const characters = [...password];
-    const strong =
-      characters.length >= 8 &&
-      /[a-z]/.test(password) &&
-      /[A-Z]/.test(password) &&
-      /[0-9]/.test(password) &&
-      characters.some((character) => passwordSymbols.includes(character));
-    const errors: ResetPasswordFormProps["fieldErrors"] = {};
-    if (!strong) errors.password = "Use the password requirements below.";
-    if (password !== confirmPassword)
-      errors.confirmPassword = "Enter the same password again.";
-    setFieldErrors(errors);
-    setSubmitError(null);
-    if (errors.password || errors.confirmPassword) return;
-    const result = await onSave(password);
-    if (result?.status === "failed") setSubmitError(result.reason);
-  }
-
-  return (
-    <ResetPasswordForm
-      {...props}
-      password={password}
-      confirmPassword={confirmPassword}
-      showPassword={showPassword}
-      fieldErrors={fieldErrors}
-      submitError={submitError}
-      onPasswordChange={setPassword}
-      onConfirmPasswordChange={setConfirmPassword}
-      onTogglePassword={() => setShowPassword((visible) => !visible)}
-      onSubmit={submit}
-    />
-  );
+  const fields = useResetPassword(onSave);
+  return <ResetPasswordForm {...props} {...fields} />;
 }
 
 export default function App() {
   const auth = useAuth();
-  const { state, resetSession, resolveStep, setStep } = useCertificateSession();
+  const { state, resetSession } = useCertificateSession();
   const { activeStep, hasWork, ownerUserId, stepReadiness } = state;
   const [recovering, setRecovering] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [passwordUpdated, setPasswordUpdated] = useState(false);
   const [signOutWarning, setSignOutWarning] = useState("");
-  const [redirectNotice, setRedirectNotice] = useState<string | null>(null);
   const [confirmFor, setConfirmFor] = useState<string>();
   const canEnter = !auth.linkProblem && !auth.passwordSetup && !busy;
   const organizer =
@@ -180,39 +93,8 @@ export default function App() {
     organizer !== null && ownerUserId !== null && ownerUserId !== organizer.id;
   const workspaceActive = organizer !== null && !mismatch;
 
-  function selectStep(requested: CertificateStep, replace = false) {
-    const { step, reason } = resolveStep(requested);
-    setStep(step);
-    setRedirectNotice(reason);
-    writeStep(step, replace || step === activeStep);
-  }
-
-  const syncFromLocation = useEffectEvent((opening: boolean) => {
-    if (!workspaceActive) return;
-    if (opening && hasWork) {
-      writeStep(activeStep);
-      return;
-    }
-    const requested = new URLSearchParams(location.search).get("step");
-    selectStep(
-      CERTIFICATE_STEPS.find((step) => step === requested) ?? "setup",
-      true,
-    );
-  });
-
-  useEffect(() => {
-    if (!workspaceActive) return;
-    let active = true;
-    queueMicrotask(() => {
-      if (active) syncFromLocation(true);
-    });
-    const onPopState = () => syncFromLocation(false);
-    window.addEventListener("popstate", onPopState);
-    return () => {
-      active = false;
-      window.removeEventListener("popstate", onPopState);
-    };
-  }, [workspaceActive]);
+  const { redirectNotice, selectStep, resetStepHistory } =
+    useStepHistory(workspaceActive);
 
   useEffect(() => {
     if (!hasWork) return;
@@ -227,8 +109,7 @@ export default function App() {
   function clearSession() {
     resetSession();
     setConfirmFor(undefined);
-    writeStep("setup");
-    setRedirectNotice(null);
+    resetStepHistory();
   }
 
   async function runAuthAction<T>(action: () => Promise<T>) {
