@@ -206,14 +206,39 @@ it("hides the workspace on expiry and resumes the exact session for the same org
   await click("Record work");
   await click("Layout");
   const retained = readSession();
+  await click("Sign out");
+  expect(getByRole("dialog", { name: "Sign out?" })).toBeVisible();
   act(() => authChange("SIGNED_OUT", null));
   expect(heading("Sign in again")).toBeVisible();
   expect(screen.getByText(/recovery link in another tab/i)).toBeVisible();
   expect(queryByRole("button", { name: "Sign out" })).toBeNull();
+  await click("Forgot password?");
+  expect(heading("Forgot password")).toBeVisible();
+  await click("Back to sign in");
+  expect(heading("Sign in again")).toBeVisible();
   expect(readSession()).toBe(retained);
   await signInWith(session);
+  expect(queryByRole("dialog")).toBeNull();
   expect(button("Layout")).toHaveAttribute("aria-current", "step");
   expect(readSession()).toBe(retained);
+});
+
+it("signs out immediately when the workspace is empty", async () => {
+  await openWorkspace();
+  await click("Sign out");
+  expect(auth.signOut).toHaveBeenCalledOnce();
+  expect(queryByRole("dialog")).toBeNull();
+  expect(heading("Sign in")).toBeVisible();
+});
+
+it("drops the abandoned recovery screen after a cross-tab sign-in", async () => {
+  renderApp();
+  await findHeading("Sign in");
+  await click("Forgot password?");
+  act(() => authChange("SIGNED_IN", session));
+  expect(heading("Hugo Certificate Generator")).toBeVisible();
+  act(() => authChange("SIGNED_OUT", null));
+  expect(heading("Sign in again")).toBeVisible();
 });
 
 it("isolates retained work and lets the new organizer return or confirm clearing it", async () => {

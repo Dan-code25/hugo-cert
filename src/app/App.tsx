@@ -78,9 +78,9 @@ function Workspace(props: WorkspaceProps) {
   );
 }
 
-function SignInScreen({ onSignedIn, ...props }: SignInProps) {
+function SignInScreen(props: SignInProps) {
   const { setEmail, setPassword, setShowPassword, submit, ...fields } =
-    useSignIn(onSignedIn);
+    useSignIn();
   return (
     <SignInForm
       {...props}
@@ -194,6 +194,17 @@ function AppScreen() {
   const canEnter = !auth.linkProblem && !auth.passwordSetup && !busy;
   const organizer =
     canEnter && auth.status === "authenticated" ? auth.user : null;
+  const organizerId = organizer?.id ?? null;
+  const [prevOrganizerId, setPrevOrganizerId] = useState(organizerId);
+  if (organizerId !== prevOrganizerId) {
+    setPrevOrganizerId(organizerId);
+    setConfirmFor(undefined);
+    if (organizerId !== null) {
+      setSignOutWarning("");
+      setPasswordUpdated(false);
+      setRecovering(false);
+    }
+  }
   const mismatch =
     organizer !== null && ownerUserId !== null && ownerUserId !== organizer.id;
   const workspaceActive = organizer !== null && !mismatch;
@@ -244,6 +255,7 @@ function AppScreen() {
 
   function clearSession() {
     resetSession();
+    setConfirmFor(undefined);
     writeStep("setup");
     setRedirectNotice(null);
   }
@@ -370,7 +382,6 @@ function AppScreen() {
           retainedSummary={mismatch ? keepOrganizer : undefined}
           onCancel={() => setConfirmFor(undefined)}
           onConfirm={() => {
-            setConfirmFor(undefined);
             if (mismatch) clearSession();
             else void signOut(true);
           }}
@@ -402,10 +413,6 @@ function AppScreen() {
       )}
       <SignInScreen
         {...(reauthenticating ? reauthCopy : { notice })}
-        onSignedIn={() => {
-          setPasswordUpdated(false);
-          setSignOutWarning("");
-        }}
         onForgotPassword={() => setRecovering(true)}
       />
     </>

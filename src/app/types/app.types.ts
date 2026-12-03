@@ -16,9 +16,7 @@ export type ResetProps = Pick<
 export type SignInProps = Pick<
   SignInFormProps,
   "title" | "description" | "notice" | "onForgotPassword"
-> & {
-  onSignedIn: () => void;
-};
+>;
 
 export type WorkspaceProps = {
   organizerEmail: string;
