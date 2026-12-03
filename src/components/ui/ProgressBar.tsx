@@ -23,18 +23,19 @@ export function ProgressBar({
         <div
           role="progressbar"
           aria-label={phaseAnnouncement}
+          aria-valuemin={measurable ? 0 : undefined}
           aria-valuenow={current}
           aria-valuemax={measurable ? max : undefined}
           aria-valuetext={count}
-          className="h-3 overflow-hidden rounded-full border border-control-border bg-surface-secondary"
+          className="h-3 overflow-hidden rounded-full border border-ink bg-ink"
         >
           {current !== undefined ? (
             <div
-              className="h-full bg-ink"
+              className="h-full bg-action"
               style={{ width: `${(current / max) * 100}%` }}
             />
           ) : (
-            <div className="h-full bg-[repeating-linear-gradient(135deg,var(--color-ink)_0_4px,transparent_4px_8px)]" />
+            <div className="h-full bg-[repeating-linear-gradient(-45deg,var(--color-action)_0_10px,var(--color-ink)_10px_20px)]" />
           )}
         </div>
         <p role="status" aria-live="polite" className="sr-only">
@@ -42,7 +43,7 @@ export function ProgressBar({
         </p>
       </div>
       {onCancel && (
-        <Button variant="secondary" busy={canceling} onClick={onCancel}>
+        <Button variant="destructive" busy={canceling} onClick={onCancel}>
           {canceling ? "Canceling…" : "Cancel"}
         </Button>
       )}

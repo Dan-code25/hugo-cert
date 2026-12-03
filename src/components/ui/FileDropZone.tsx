@@ -19,6 +19,7 @@ export function FileDropZone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const inspecting = status === "inspecting";
+  const accepted = status === "accepted";
   const blocked = disabled || inspecting;
   const describedBy =
     [description && `${id}-hint`, error && `${id}-error`]
@@ -76,22 +77,19 @@ export function FileDropZone({
         }}
       />
       <Button
-        variant="secondary"
-        className="max-w-full"
+        variant={accepted ? "secondary" : "primary"}
+        className={`max-w-full ${accepted ? "enabled:bg-surface-secondary enabled:hover:bg-divider/60" : ""}`}
         disabled={blocked}
         aria-describedby={describedBy}
         onClick={() => inputRef.current?.click()}
       >
         <Upload aria-hidden="true" className="size-4 shrink-0" />
         <span>
-          {buttonLabel ??
-            (status === "accepted" ? "Replace file" : "Choose file")}
+          {buttonLabel ?? (accepted ? "Replace file" : "Choose file")}
         </span>
       </Button>
       <p role="status" className="text-sm text-muted empty:m-0">
-        {inspecting
-          ? "Inspecting file…"
-          : status === "accepted" && acceptedSummary}
+        {inspecting ? "Inspecting file…" : accepted && acceptedSummary}
       </p>
       {error && (
         <div id={`${id}-error`}>

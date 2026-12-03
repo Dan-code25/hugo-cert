@@ -38,6 +38,7 @@ export function Pagination({
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
           variant="secondary"
+          className="enabled:bg-surface-secondary enabled:hover:bg-divider/60"
           disabled={disabled || currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
         >
@@ -46,6 +47,7 @@ export function Pagination({
         </Button>
         <Button
           variant="secondary"
+          className="enabled:bg-surface-secondary enabled:hover:bg-divider/60"
           disabled={disabled || currentPage >= lastPage}
           onClick={() => onPageChange(currentPage + 1)}
         >

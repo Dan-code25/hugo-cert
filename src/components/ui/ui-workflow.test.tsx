@@ -109,11 +109,13 @@ it("disables both pagination actions for an empty result or disabled control", (
 it("exposes real counts and keeps count updates out of the live phase announcement", () => {
   const { rerender } = render(<ProgressBar phaseLabel="Preparing" />);
   const progress = screen.getByRole("progressbar", { name: "Preparing" });
+  expect(progress).not.toHaveAttribute("aria-valuemin");
   expect(progress).not.toHaveAttribute("aria-valuenow");
   expect(progress).not.toHaveAttribute("aria-valuemax");
 
   rerender(<ProgressBar phaseLabel="Generating" value={12} max={100} />);
   expect(progress).toHaveAccessibleName("Generating");
+  expect(progress).toHaveAttribute("aria-valuemin", "0");
   expect(progress).toHaveAttribute("aria-valuenow", "12");
   expect(progress).toHaveAttribute("aria-valuemax", "100");
   expect(screen.getByRole("status")).toHaveTextContent(/^Generating$/);
