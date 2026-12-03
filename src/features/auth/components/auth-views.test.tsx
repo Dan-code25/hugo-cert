@@ -59,7 +59,14 @@ it("opens password recovery by keyboard without submitting sign-in", async () =>
 it("preserves sign-in input on failure and guards busy submit", async () => {
   const onSubmit = vi.fn();
   const onTogglePassword = vi.fn();
-  const props = { ...email, ...password, onSubmit, onTogglePassword };
+  const onForgotPassword = vi.fn();
+  const props = {
+    ...email,
+    ...password,
+    onSubmit,
+    onTogglePassword,
+    onForgotPassword,
+  };
   const { rerender } = render(<SignInForm {...props} />);
   const field = getByLabelText("Password");
   const toggle = button("Show password");
@@ -78,6 +85,10 @@ it("preserves sign-in input on failure and guards busy submit", async () => {
   expect(button("Show password")).toBeDisabled();
   await userEvent.click(button("Show password"));
   expect(onTogglePassword).toHaveBeenCalledOnce();
+  const recovery = button("Forgot password?");
+  await userEvent.click(recovery);
+  expect(onForgotPassword).not.toHaveBeenCalled();
+  expect(recovery).toBeDisabled();
   expect(getByLabelText("Email")).toHaveValue(email.email);
   expect(getByLabelText("Email")).toHaveAccessibleDescription("Check email.");
   expect(field).toHaveAccessibleDescription("Check password.");

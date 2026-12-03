@@ -53,8 +53,9 @@ export function SignInForm(props: SignInFormProps) {
         {onForgotPassword && (
           <button
             type="button"
+            disabled={submitting}
             onClick={onForgotPassword}
-            className="min-h-(--control-min-height) cursor-pointer justify-self-end rounded-(--control-radius) px-2 text-sm font-semibold text-link underline decoration-ink/40 underline-offset-4 hover:decoration-ink"
+            className="min-h-(--control-min-height) justify-self-end rounded-(--control-radius) px-2 text-sm font-semibold text-link underline decoration-ink/40 underline-offset-4 enabled:cursor-pointer enabled:hover:decoration-ink disabled:cursor-not-allowed disabled:text-muted"
           >
             Forgot password?
           </button>

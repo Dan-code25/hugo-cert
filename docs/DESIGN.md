@@ -108,7 +108,7 @@ Authentication success never starts generation automatically. Single mode downlo
 
 ### 5.1 Authentication
 
-Use a shared split-screen card at 1024px and above for sign-in, recovery, password setup, and link states. The navy showcase pairs the organization identity with an illustrative certificate and the MVP's browser-only processing, 500-PDF batch target, and Canva artwork fidelity. On narrower screens, show the white form panel on its own with product identity, a direct heading, concise instructions, visible field labels, and an approved organizer access footer.
+Use a shared split-screen card at 1024px and above for sign-in, recovery, password setup, and link states. The navy showcase pairs the organization identity with an illustrative certificate and the MVP's browser-only processing, 500-PDF batch target, and Canva artwork fidelity. The auth card has a 16px outer radius and the inner certificate showcase card has a 12px radius. On narrower screens, show the white form panel on its own with product identity, a direct heading, concise instructions, visible field labels, and an approved organizer access footer.
 
 Use decorative leading icons for email and password, keep password visibility inside the field, and place the right-aligned Forgot password? action before the full-width coral Sign in button. Authentication supports email and password access for approved organizers only.
 
@@ -313,6 +313,7 @@ The owner approved brand anchors, font family, 16px body text, 14px labels/table
 | Page heading                           | `2rem` (32px), line-height 1.25, weight 600   | Primary page title where appropriate                       |
 | Spacing                                | 4, 8, 12, 16, 24, 32, 48px                    | Consistent gaps and padding, expressed in rem              |
 | Panel radius                           | 8px                                           | Panels/dialogs and related controls                        |
+| Auth card radii                        | 16px outer / 12px inner                       | Auth container and certificate showcase card               |
 | Standard control height                | Minimum 44px                                  | Buttons, inputs, selects; allow growth for wrapped content |
 | Focus                                  | 2px navy outline with 2px light offset        | Visible above all interaction states                       |
 | Motion                                 | 150–200ms color/border feedback               | No decorative entrance choreography; honor reduced motion  |
