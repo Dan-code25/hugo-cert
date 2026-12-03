@@ -7,6 +7,7 @@ export function TextField({
   helpText,
   unit,
   error,
+  startIcon,
   endAdornment,
   trailing,
   "aria-describedby": describedBy,
@@ -23,13 +24,15 @@ export function TextField({
     .join(" ");
   const hasEndAdornment =
     endAdornment != null && typeof endAdornment !== "boolean";
+  const hasStartIcon = startIcon != null && typeof startIcon !== "boolean";
+  const hasAdornments = hasStartIcon || hasEndAdornment;
   const input = (
     <input
       {...props}
       id={inputId}
       aria-invalid={Boolean(error) || undefined}
       aria-describedby={description || undefined}
-      className={`min-h-(--control-min-height) min-w-0 rounded-(--control-radius) border border-(--field-border) bg-(--field-background) px-3 py-2 text-base aria-invalid:border-(--field-invalid-border) disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted read-only:bg-surface-secondary ${hasEndAdornment ? "w-full pr-12" : "flex-1"} ${className}`}
+      className={`min-h-(--control-min-height) min-w-0 rounded-(--control-radius) border border-(--field-border) bg-(--field-background) py-2 text-base aria-invalid:border-(--field-invalid-border) disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted read-only:bg-surface-secondary ${hasAdornments ? "w-full" : "flex-1"} ${hasStartIcon ? "pl-11" : "pl-3"} ${hasEndAdornment ? "pr-12" : "pr-3"} ${className}`}
     />
   );
 
@@ -39,12 +42,22 @@ export function TextField({
         {label}
       </label>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        {hasEndAdornment ? (
+        {hasAdornments ? (
           <div className="relative min-w-0 flex-1">
+            {hasStartIcon && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-3 flex w-5 items-center justify-center text-muted"
+              >
+                {startIcon}
+              </span>
+            )}
             {input}
-            <div className="absolute inset-y-0 right-0 flex items-center">
-              {endAdornment}
-            </div>
+            {hasEndAdornment && (
+              <div className="absolute inset-y-0 right-0 flex items-center">
+                {endAdornment}
+              </div>
+            )}
           </div>
         ) : (
           input

@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { TextField } from "@/components/ui/TextField";
@@ -23,6 +24,7 @@ export function ForgotPasswordForm(props: ForgotPasswordFormProps) {
         name="email"
         type="email"
         autoComplete="email"
+        startIcon={<Mail aria-hidden="true" className="size-5" />}
         required
         value={props.email}
         onChange={(event) => props.onEmailChange(event.currentTarget.value)}

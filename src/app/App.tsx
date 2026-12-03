@@ -421,8 +421,10 @@ function AppScreen() {
 
 export default function App() {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-md content-center gap-4 py-8 max-sm:px-4">
-      <AppScreen />
+    <main className="grid min-h-dvh content-center px-4 py-8 sm:px-6">
+      <div className="mx-auto grid w-full min-w-0 max-w-md gap-4 lg:max-w-5xl">
+        <AppScreen />
+      </div>
     </main>
   );
 }

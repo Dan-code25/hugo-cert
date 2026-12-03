@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { ForgotPasswordForm } from "@/features/auth/components/ForgotPasswordForm";
@@ -26,6 +26,34 @@ it("hands invalid sign-in input to the supplied validation callback", async () =
   render(<SignInForm {...props} email="not-an-email" password="" />);
   await userEvent.click(button("Sign in"));
   expect(onSubmit).toHaveBeenCalledOnce();
+});
+
+it("opens password recovery by keyboard without submitting sign-in", async () => {
+  const user = userEvent.setup();
+  const onSubmit = vi.fn();
+  const onForgotPassword = vi.fn();
+  render(
+    <SignInForm
+      {...email}
+      {...password}
+      onSubmit={onSubmit}
+      onForgotPassword={onForgotPassword}
+    />,
+  );
+  for (const control of [
+    getByLabelText("Email"),
+    getByLabelText("Password"),
+    button("Show password"),
+    button("Forgot password?"),
+  ]) {
+    await user.tab();
+    expect(control).toHaveFocus();
+  }
+  await user.keyboard("{Enter}");
+  expect(onForgotPassword).toHaveBeenCalledOnce();
+  expect(onSubmit).not.toHaveBeenCalled();
+  await user.tab();
+  expect(button("Sign in")).toHaveFocus();
 });
 
 it("preserves sign-in input on failure and guards busy submit", async () => {
@@ -80,14 +108,16 @@ it("blocks Enter while a recovery request is pending", async () => {
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
-it("shows password setup mode, rules, link validation and errors", () => {
+it("shows password setup mode, rules, link validation and errors", async () => {
   const onSubmit = vi.fn();
+  const onTogglePassword = vi.fn();
   const props = {
     ...password,
     ...back,
     confirmPassword: "",
     onConfirmPasswordChange: noop,
     onSubmit,
+    onTogglePassword,
   };
   const { rerender } = render(
     <ResetPasswordForm {...props} mode="invite" status="validating" />,
@@ -110,7 +140,11 @@ it("shows password setup mode, rules, link validation and errors", () => {
   );
   expect(heading("Reset password")).toBeVisible();
   expect(button("Reset password")).toBeEnabled();
-  expect(button("Show passwords")).toHaveAttribute("aria-pressed", "true");
+  const toggle = button("Show passwords");
+  expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(toggle);
+  expect(onTogglePassword).toHaveBeenCalledOnce();
+  expect(onSubmit).not.toHaveBeenCalled();
   expect(newPassword).toHaveAttribute("type", "text");
   expect(confirmPassword).toHaveAttribute("type", "text");
   expect(getByLabelText("New password")).toHaveAccessibleDescription(
@@ -123,7 +157,12 @@ it("offers context-specific link recovery and returns both flows to sign-in", as
   const props = { onRequestRecovery: vi.fn(), onBackToSignIn: vi.fn() };
   const retry = "Request a new recovery email";
   const { rerender } = render(<LinkProblemView {...props} flow="recovery" />);
-  await userEvent.click(button(retry));
+  const linkProblem = within(getByRole("region", { name: "Link problem" }));
+  expect(linkProblem.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Link problem",
+  );
+  expect(screen.queryByRole("form")).not.toBeInTheDocument();
+  await userEvent.click(linkProblem.getByRole("button", { name: retry }));
   await userEvent.click(button("Back to sign in"));
   expect(props.onRequestRecovery).toHaveBeenCalledOnce();
 

@@ -108,7 +108,9 @@ Authentication success never starts generation automatically. Single mode downlo
 
 ### 5.1 Authentication
 
-Use a consistent compact, single-column layout for Sign in, Forgot password, and invitation/recovery password setup. Include the product identity, a direct heading, short instructions, visible labels, and one main submission action. Do not add marketing sections or public registration links.
+Use a shared split-screen card at 1024px and above for sign-in, recovery, password setup, and link states. The navy showcase pairs the organization identity with an illustrative certificate and the MVP's browser-only processing, 500-PDF batch target, and Canva artwork fidelity. On narrower screens, show the white form panel on its own with product identity, a direct heading, concise instructions, visible field labels, and an approved organizer access footer.
+
+Use decorative leading icons for email and password, keep password visibility inside the field, and place the right-aligned Forgot password? action before the full-width coral Sign in button. Authentication supports email and password access for approved organizers only.
 
 Email/password sign-in supports password managers, paste, appropriate autocomplete, and a labeled password-visibility control. Preserve the entered email on recoverable failure. Distinguish field errors from submission/service errors without exposing unnecessary account information.
 
@@ -269,7 +271,7 @@ Never automatically reposition or resize the retained name area after template/p
 
 ### 8.1 Direction and typography
 
-Use a restrained light interface: white panels, pale neutral workspace, navy text, coral primary actions, subtle borders, minimal shadow, and modest rounding. No dark-mode switch in the MVP. Use supplied approved organization assets when available; the owner supplied the two brand colors below, not a complete official brand manual.
+Use a restrained light interface: white panels, pale neutral workspace, navy text, coral primary actions, subtle borders, minimal shadow, and modest rounding. No dark-mode switch in the MVP. Use supplied approved organization assets when available. The three organization brand colors are listed below.
 
 Interface family:
 
@@ -292,6 +294,7 @@ The owner approved brand anchors, font family, 16px body text, 14px labels/table
 | Token role                             | Value                                         | Usage                                                      |
 | -------------------------------------- | --------------------------------------------- | ---------------------------------------------------------- |
 | Brand coral / action background        | `#f26c4f`                                     | Primary actions and restrained brand accents               |
+| Soft coral / brand tint                | `#ffede9`                                     | Identity badges and certificate preview accents            |
 | Brand navy / main text / links / focus | `#0f1f37`                                     | Headings, primary labels, links, focus outline             |
 | On action                              | `#0f1f37`                                     | Navy labels/icons on coral                                 |
 | Surface                                | `#ffffff`                                     | Forms, panels, table                                       |
@@ -314,7 +317,7 @@ The owner approved brand anchors, font family, 16px body text, 14px labels/table
 | Focus                                  | 2px navy outline with 2px light offset        | Visible above all interaction states                       |
 | Motion                                 | 150–200ms color/border feedback               | No decorative entrance choreography; honor reduced motion  |
 
-Calculated contrast: white/coral **2.99:1**, navy/coral **5.53:1**, white/navy **16.52:1**. Do not use white normal-size labels on coral or coral as normal text on white. Coral alone is also insufficient as a required boundary against white; use a navy boundary where needed for primary controls. Never use coral alone to communicate errors.
+Calculated contrast: white/coral **2.99:1**, navy/coral **5.53:1**, white/navy **16.52:1**, navy/soft coral **14.58:1**, and muted text/soft coral **6.69:1**. Do not use white normal-size labels on coral or coral as normal text on white. Coral alone is also insufficient as a required boundary against white; use a navy boundary where needed for primary controls. Never use coral alone to communicate errors.
 
 Use a small primitive → semantic → component token structure, for example brand coral → action background → primary-button background. Reference semantic tokens in components. Implement within the existing styling architecture; no new token package or duplicate brand document is required.
 
@@ -426,7 +429,8 @@ These question numbers refer to this UI/UX design session only, not earlier repo
 | Q1–Q4           | Guided four-step workspace; restrained light direction; desktop-first scope; WCAG 2.2 AA target with non-drag alternatives                                                                 |
 | Q2 amendment    | Interface family changed to Inter Variable with the specified system fallback stack; self-hosting proposed and accepted in subsequent consolidation                                        |
 | Q5–Q9           | Bulk default and explicit page choice; editable/paginated participant review and explicit mapping; canvas/settings layout; batch validation; confirmations for destructive loss            |
-| Brand amendment | Organization anchors supplied by owner: coral `#f26c4f` and navy `#0f1f37`                                                                                                                 |
+| Brand amendment | Organization anchors supplied by owner: coral `#f26c4f`, navy `#0f1f37`, and soft coral `#ffede9`                                                                                          |
+| Auth amendment  | Owner-approved desktop split-screen card with a navy certificate showcase and a white form panel. Narrow screens show the form panel on its own.                                           |
 | Q10–Q14         | Navy-on-coral primary actions and light-only MVP; consistent auth screens; same-identity restoration; locked generation/progress/cancel; honest output-ready/download handling             |
 | Q15–Q20         | Responsive targets; edit commit/Escape behavior; explicit replacement boundaries; mm/pt/% units; sizing/reusable UI foundations; persistent session guidance                               |
 | Q21–Q24         | Navigation gates and focus/readiness rules; auth completion/sign-out failure behavior; actionable issues and accessible preview equivalent; consolidation and technical-validation handoff |

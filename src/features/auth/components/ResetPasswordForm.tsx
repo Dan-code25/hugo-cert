@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { TextField } from "@/components/ui/TextField";
@@ -34,6 +35,7 @@ export function ResetPasswordForm(props: ResetPasswordFormProps) {
         name="password"
         type={type}
         autoComplete="new-password"
+        startIcon={<Lock aria-hidden="true" className="size-5" />}
         required
         disabled={busy}
         value={props.password}
@@ -54,6 +56,7 @@ export function ResetPasswordForm(props: ResetPasswordFormProps) {
         name="confirm-password"
         type={type}
         autoComplete="new-password"
+        startIcon={<Lock aria-hidden="true" className="size-5" />}
         required
         disabled={busy}
         value={props.confirmPassword}

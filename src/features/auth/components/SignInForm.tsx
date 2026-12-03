@@ -1,3 +1,4 @@
+import { Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { InlineAlert } from "@/components/ui/InlineAlert";
 import { TextField } from "@/components/ui/TextField";
@@ -21,38 +22,48 @@ export function SignInForm(props: SignInFormProps) {
         name="email"
         type="email"
         autoComplete="username"
+        startIcon={<Mail aria-hidden="true" className="size-5" />}
         required
         value={props.email}
         onChange={(event) => props.onEmailChange(event.currentTarget.value)}
         error={props.fieldErrors?.email}
       />
-      <TextField
-        label="Password"
-        name="password"
-        type={showPassword ? "text" : "password"}
-        autoComplete="current-password"
-        required
-        value={props.password}
-        onChange={(event) => props.onPasswordChange(event.currentTarget.value)}
-        error={props.fieldErrors?.password}
-        endAdornment={
-          <PasswordVisibilityButton
-            label="Show password"
-            showPassword={showPassword}
-            onTogglePassword={props.onTogglePassword}
-            disabled={submitting}
-          />
-        }
-      />
+      <div className="grid min-w-0 gap-1">
+        <TextField
+          label="Password"
+          name="password"
+          type={showPassword ? "text" : "password"}
+          autoComplete="current-password"
+          startIcon={<Lock aria-hidden="true" className="size-5" />}
+          required
+          value={props.password}
+          onChange={(event) =>
+            props.onPasswordChange(event.currentTarget.value)
+          }
+          error={props.fieldErrors?.password}
+          endAdornment={
+            <PasswordVisibilityButton
+              label="Show password"
+              showPassword={showPassword}
+              onTogglePassword={props.onTogglePassword}
+              disabled={submitting}
+            />
+          }
+        />
+        {onForgotPassword && (
+          <button
+            type="button"
+            onClick={onForgotPassword}
+            className="min-h-(--control-min-height) cursor-pointer justify-self-end rounded-(--control-radius) px-2 text-sm font-semibold text-link underline decoration-ink/40 underline-offset-4 hover:decoration-ink"
+          >
+            Forgot password?
+          </button>
+        )}
+      </div>
       {submitError && <InlineAlert severity="error">{submitError}</InlineAlert>}
-      <Button type="submit" busy={submitting}>
+      <Button type="submit" busy={submitting} className="w-full">
         Sign in
       </Button>
-      {onForgotPassword && (
-        <Button variant="secondary" onClick={onForgotPassword}>
-          Forgot password?
-        </Button>
-      )}
     </AuthCard>
   );
 }

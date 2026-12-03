@@ -11,6 +11,7 @@
 :root {
   /* Primitives */
   --coral: #f26c4f;
+  --coral-soft: #ffede9;
   --navy: #0f1f37;
   --white: #ffffff;
   --slate-50: #f8fafc;
@@ -29,6 +30,7 @@
 /* Semantic tokens exposed to Tailwind utilities and plain CSS. */
 @theme static {
   --color-action: var(--coral);
+  --color-brand-tint: var(--coral-soft);
   --color-on-action: var(--navy);
   --color-ink: var(--navy);
   --color-link: var(--navy);
