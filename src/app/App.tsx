@@ -1,9 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import type {
-  ResetProps,
-  SignInProps,
-  WorkspaceProps,
-} from "@/app/types/app.types";
+import type { ReactNode } from "react";
+import type { ResetProps, SignInProps } from "@/app/types/app.types";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { InlineAlert } from "@/components/ui/InlineAlert";
@@ -18,11 +15,9 @@ import type {
   ForgotPasswordFormProps,
   ResetPasswordFormProps,
 } from "@/features/auth/types/auth-views.types";
+import { CertificateWorkspace } from "@/features/certificates/CertificateWorkspace";
 import { useCertificateSession } from "@/features/certificates/hooks/use-certificate-session";
-import {
-  CERTIFICATE_STEP_LABELS,
-  CERTIFICATE_STEPS,
-} from "@/features/certificates/state/certificate-reducer";
+import { CERTIFICATE_STEPS } from "@/features/certificates/state/certificate-reducer";
 import type { CertificateStep } from "@/features/certificates/types/certificate-session.types";
 
 const passwordSymbols = "!@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~";
@@ -44,37 +39,13 @@ function writeStep(step: CertificateStep, replace = true) {
   else history.pushState(history.state, "", url);
 }
 
-function Workspace(props: WorkspaceProps) {
-  const {
-    organizerEmail,
-    activeStep,
-    redirectNotice,
-    onSelectStep,
-    onSignOut,
-  } = props;
+function authPage(content: ReactNode) {
   return (
-    <section className="grid gap-4 rounded-surface border border-divider bg-surface p-6 wrap-anywhere">
-      <h1 className="text-page">Hugo Certificate Generator</h1>
-      <p className="text-muted">{organizerEmail}</p>
-      <Button variant="secondary" onClick={onSignOut}>
-        Sign out
-      </Button>
-      <nav aria-label="Certificate steps" className="grid gap-2">
-        {CERTIFICATE_STEPS.map((step) => (
-          <Button
-            key={step}
-            variant={activeStep === step ? "primary" : "secondary"}
-            aria-current={activeStep === step ? "step" : undefined}
-            onClick={() => onSelectStep(step)}
-          >
-            {CERTIFICATE_STEP_LABELS[step]}
-          </Button>
-        ))}
-      </nav>
-      {redirectNotice && (
-        <InlineAlert severity="info">{redirectNotice}</InlineAlert>
-      )}
-    </section>
+    <main className="grid min-h-dvh content-center px-4 py-8 sm:px-6">
+      <div className="mx-auto grid w-full min-w-0 max-w-md gap-4 lg:max-w-5xl">
+        {content}
+      </div>
+    </main>
   );
 }
 
@@ -180,10 +151,10 @@ function ResetScreen({ onSave, ...props }: ResetProps) {
   );
 }
 
-function AppScreen() {
+export default function App() {
   const auth = useAuth();
   const { state, resetSession, resolveStep, setStep } = useCertificateSession();
-  const { activeStep, hasWork, ownerUserId } = state;
+  const { activeStep, hasWork, ownerUserId, stepReadiness } = state;
   const [recovering, setRecovering] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -312,36 +283,36 @@ function AppScreen() {
   }
 
   if (auth.status === "initializing" || (busy && !auth.passwordSetup))
-    return (
+    return authPage(
       <AuthCard title="Checking access" description="Preparing sign-in.">
         <p role="status">Please wait…</p>
-      </AuthCard>
+      </AuthCard>,
     );
   if (auth.status === "unconfigured")
-    return (
+    return authPage(
       <AuthCard title="Sign-in unavailable" description="Ask a maintainer.">
         <InlineAlert severity="error">
           Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then restart.
         </InlineAlert>
-      </AuthCard>
+      </AuthCard>,
     );
   if (auth.linkProblem)
-    return (
+    return authPage(
       <LinkProblemView
         {...auth.linkProblem}
         onRequestRecovery={() => leaveLinkProblem(true)}
         onBackToSignIn={() => leaveLinkProblem(false)}
-      />
+      />,
     );
   if (auth.passwordSetup)
-    return (
+    return authPage(
       <ResetScreen
         key={auth.passwordSetup}
         mode={auth.passwordSetup}
         status={busy ? "submitting" : "idle"}
         onSave={updatePassword}
         onBackToSignIn={() => void signOut()}
-      />
+      />,
     );
   if (organizer) {
     const confirmLabel = mismatch ? clearWorkLabel : "Sign out";
@@ -349,24 +320,27 @@ function AppScreen() {
     return (
       <>
         {mismatch ? (
-          <AuthCard
-            title="Identity mismatch"
-            description="The certificate work in this tab belongs to another organizer."
-          >
-            <Button onClick={() => void signOut()}>
-              Sign in as original organizer
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => setConfirmFor(confirmation)}
+          authPage(
+            <AuthCard
+              title="Identity mismatch"
+              description="The certificate work in this tab belongs to another organizer."
             >
-              {clearWorkLabel}
-            </Button>
-          </AuthCard>
+              <Button onClick={() => void signOut()}>
+                Sign in as original organizer
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setConfirmFor(confirmation)}
+              >
+                {clearWorkLabel}
+              </Button>
+            </AuthCard>,
+          )
         ) : (
-          <Workspace
+          <CertificateWorkspace
             organizerEmail={organizer.email}
             activeStep={activeStep}
+            stepReadiness={stepReadiness}
             redirectNotice={redirectNotice}
             onSelectStep={selectStep}
             onSignOut={() =>
@@ -390,13 +364,15 @@ function AppScreen() {
     );
   }
   if (recovering)
-    return <RecoveryScreen onBackToSignIn={() => setRecovering(false)} />;
+    return authPage(
+      <RecoveryScreen onBackToSignIn={() => setRecovering(false)} />,
+    );
 
   const reauthenticating = auth.status === "expired" || hasWork;
   const notice = passwordUpdated
     ? "Password updated. Sign in with your new password."
     : undefined;
-  return (
+  return authPage(
     <>
       {signOutWarning && (
         <InlineAlert
@@ -415,16 +391,6 @@ function AppScreen() {
         {...(reauthenticating ? reauthCopy : { notice })}
         onForgotPassword={() => setRecovering(true)}
       />
-    </>
-  );
-}
-
-export default function App() {
-  return (
-    <main className="grid min-h-dvh content-center px-4 py-8 sm:px-6">
-      <div className="mx-auto grid w-full min-w-0 max-w-md gap-4 lg:max-w-5xl">
-        <AppScreen />
-      </div>
-    </main>
+    </>,
   );
 }

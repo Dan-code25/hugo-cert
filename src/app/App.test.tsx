@@ -142,7 +142,7 @@ it.each(["invite", "recovery"])(
     enter("Email", organizer.email);
     enter("Password", "Test123!");
     await click("Sign in");
-    expect(heading("Hugo Certificate Generator")).toBeVisible();
+    expect(heading("Setup")).toBeVisible();
     await click("Record work");
     expect(button("Work retained")).toBeVisible();
     auth.signOut.mockClear();
@@ -189,7 +189,7 @@ const otherSession = {
 async function openWorkspace() {
   initialSession = session;
   renderApp();
-  await findHeading("Hugo Certificate Generator");
+  await findHeading("Setup");
 }
 async function signInWith(session: Session) {
   auth.signInWithPassword.mockResolvedValue({
@@ -236,7 +236,7 @@ it("drops the abandoned recovery screen after a cross-tab sign-in", async () => 
   await findHeading("Sign in");
   await click("Forgot password?");
   act(() => authChange("SIGNED_IN", session));
-  expect(heading("Hugo Certificate Generator")).toBeVisible();
+  expect(heading("Setup")).toBeVisible();
   act(() => authChange("SIGNED_OUT", null));
   expect(heading("Sign in again")).toBeVisible();
 });
