@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
@@ -14,6 +14,7 @@ const auth = {
   initialize: async () => ({ error: null }),
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
+  signInWithPassword: vi.fn(),
   signOut: vi.fn(),
   onAuthStateChange(
     callback: (event: AuthChangeEvent, session: Session | null) => void,
@@ -37,25 +38,28 @@ afterEach(() => window.history.replaceState(null, "", "/"));
 
 const { findByRole, getByRole, getByLabelText, queryByRole } = screen;
 const button = (name: string) => getByRole("button", { name });
+const click = (name: string) => userEvent.click(button(name));
 const heading = (name: string) => getByRole("heading", { name });
 const findHeading = (name: string) => findByRole("heading", { name });
-const change = (field: HTMLElement, value: string) =>
-  fireEvent.change(field, { target: { value } });
-function SessionProbe() {
-  return <p>Current step is {useCertificateSession().state.activeStep}</p>;
-}
-const renderApp = () =>
-  render(
-    <AppProviders>
+const enter = (label: string, value: string) =>
+  fireEvent.change(getByLabelText(label), { target: { value } });
+function TestApp() {
+  const { state, recordWork } = useCertificateSession();
+  return (
+    <>
       <App />
-      <SessionProbe />
-    </AppProviders>,
+      <button onClick={() => recordWork(organizer.id)}>
+        {state.hasWork ? "Work retained" : "Record work"}
+      </button>
+    </>
   );
+}
+const renderApp = () => render(<TestApp />, { wrapper: AppProviders });
 
 it("explains how to configure authentication before an organizer can sign in", () => {
   configured = false;
   renderApp();
-  expect(screen.getByText("Current step is setup")).toBeVisible();
+  expect(button("Record work")).toBeVisible();
   expect(getByRole("alert")).toHaveTextContent(
     /VITE_SUPABASE_URL.*VITE_SUPABASE_PUBLISHABLE_KEY/,
   );
@@ -68,31 +72,27 @@ it("validates a recovery email and shows a neutral result before returning to si
   });
   renderApp();
   await findHeading("Sign in");
-  await userEvent.click(button("Forgot password?"));
-  const email = getByLabelText("Email");
-  change(email, "invalid");
-  await userEvent.click(button("Send recovery email"));
-  expect(email).toBeInvalid();
+  await click("Forgot password?");
+  enter("Email", "invalid");
+  await click("Send recovery email");
+  expect(getByLabelText("Email")).toBeInvalid();
   expect(auth.resetPasswordForEmail).not.toHaveBeenCalled();
-
-  change(email, organizer.email);
-  await userEvent.click(button("Send recovery email"));
+  enter("Email", organizer.email);
+  await click("Send recovery email");
   expect(auth.resetPasswordForEmail).toHaveBeenCalledWith(organizer.email, {
     redirectTo: window.location.origin,
   });
   expect(getByRole("status")).toHaveTextContent(
     /if an approved account exists/i,
   );
-  await userEvent.click(button("Back to sign in"));
+  await click("Back to sign in");
   expect(heading("Sign in")).toBeVisible();
 });
 
-it.each([
-  ["invite", "Set password"],
-  ["recovery", "Reset password"],
-])(
-  "validates %s password setup and returns to sign in after success",
-  async (mode, title) => {
+it.each(["invite", "recovery"])(
+  "completes %s setup and sign-out",
+  async (mode) => {
+    const title = mode === "invite" ? "Set password" : "Reset password";
     initialSession = session;
     const hash = `#type=${mode}&access_token=test-token`;
     history.replaceState(null, "", hash);
@@ -101,36 +101,66 @@ it.each([
       auth.signOut.mockResolvedValueOnce({ error: { status: 503 } });
     renderApp();
     await findHeading(title);
-    const password = getByLabelText("New password");
-    const confirmation = getByLabelText("Confirm password");
-    change(password, "Test1234");
-    await userEvent.click(button(title));
-    expect(password).toBeInvalid();
-    change(password, "Test123!");
-    change(confirmation, "Other123!");
-    await userEvent.click(button(title));
-    expect(confirmation).toBeInvalid();
+    enter("New password", "Test1234");
+    await click(title);
+    expect(getByLabelText("New password")).toBeInvalid();
+    enter("New password", "Test123!");
+    enter("Confirm password", "Other123!");
+    await click(title);
+    expect(getByLabelText("Confirm password")).toBeInvalid();
     expect(auth.updateUser).not.toHaveBeenCalled();
-
-    change(confirmation, "Test123!");
-    await userEvent.click(button(title));
+    enter("Confirm password", "Test123!");
+    await click(title);
     expect(auth.updateUser).toHaveBeenLastCalledWith({ password: "Test123!" });
     expect(await findHeading("Sign in")).toBeVisible();
-    expect(
-      screen.getByText("Password updated. Sign in with your new password."),
-    ).toBeVisible();
-    const warning = screen.queryByRole("alert");
-    expect(Boolean(warning)).toBe(mode === "recovery");
+    expect(screen.getByText(/password updated/i)).toBeVisible();
+    expect(!!queryByRole("alert")).toBe(mode === "recovery");
+    const data = { user: organizer, session };
+    auth.signInWithPassword.mockResolvedValue({ data, error: null });
+    enter("Email", organizer.email);
+    enter("Password", "Test123!");
+    await click("Sign in");
+    expect(heading("Hugo Certificate Generator")).toBeVisible();
+    await click("Record work");
+    expect(button("Work retained")).toBeVisible();
+    auth.signOut.mockClear();
+    await click("Sign out");
+    expect(auth.signOut).toHaveBeenCalledOnce();
+    expect(heading("Sign in")).toBeVisible();
+    expect(screen.queryByText(/password updated/i)).not.toBeInTheDocument();
+    expect(button("Record work")).toBeVisible();
   },
 );
+
+it("keeps a pending recovery update gated, shows failure, and safely exits", async () => {
+  initialSession = session;
+  history.replaceState(null, "", "/#type=recovery&access_token=test-token");
+  auth.updateUser.mockResolvedValue({ error: { code: "same_password" } });
+  renderApp();
+  await findHeading("Reset password");
+  enter("New password", "Test123!");
+  enter("Confirm password", "Test123!");
+  const form = getByRole("form", { name: "Reset password" });
+  await act(async () => {
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    fireEvent.click(button("Back to sign in"));
+  });
+  expect(auth.updateUser).toHaveBeenCalledOnce();
+  expect(auth.signOut).not.toHaveBeenCalled();
+  expect(getByRole("alert")).toHaveTextContent(/choose a different password/i);
+  expect(heading("Reset password")).toBeVisible();
+  expect(screen.queryByText(/password updated/i)).not.toBeInTheDocument();
+  await click("Back to sign in");
+  expect(auth.signOut).toHaveBeenCalledOnce();
+  expect(heading("Sign in")).toBeVisible();
+});
 
 it("clears a failed recovery callback and opens a fresh recovery request", async () => {
   initialSession = session;
   history.replaceState(null, "", "/?error_code=otp_expired");
   renderApp();
   await findHeading("Link problem");
-  await userEvent.click(button("Request a new recovery email"));
+  await click("Request a new recovery email");
   expect(heading("Forgot password")).toBeVisible();
-  await userEvent.click(button("Back to sign in"));
-  expect(heading("Sign in")).toBeVisible();
 });
