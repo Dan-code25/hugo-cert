@@ -8,5 +8,6 @@ export type TextFieldProps = Omit<
   helpText?: string;
   unit?: string;
   error?: string;
+  endAdornment?: ReactNode;
   trailing?: ReactNode;
 };

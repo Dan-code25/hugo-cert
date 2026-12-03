@@ -7,6 +7,7 @@ export function TextField({
   helpText,
   unit,
   error,
+  endAdornment,
   trailing,
   "aria-describedby": describedBy,
   className = "",
@@ -20,6 +21,17 @@ export function TextField({
   const description = [errorId, helpId, unitId, describedBy]
     .filter(Boolean)
     .join(" ");
+  const hasEndAdornment =
+    endAdornment != null && typeof endAdornment !== "boolean";
+  const input = (
+    <input
+      {...props}
+      id={inputId}
+      aria-invalid={Boolean(error) || undefined}
+      aria-describedby={description || undefined}
+      className={`min-h-(--control-min-height) min-w-0 rounded-(--control-radius) border border-(--field-border) bg-(--field-background) px-3 py-2 text-base aria-invalid:border-(--field-invalid-border) disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted read-only:bg-surface-secondary ${hasEndAdornment ? "w-full pr-12" : "flex-1"} ${className}`}
+    />
+  );
 
   return (
     <div className="grid min-w-0 gap-2">
@@ -27,13 +39,16 @@ export function TextField({
         {label}
       </label>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <input
-          {...props}
-          id={inputId}
-          aria-invalid={Boolean(error) || undefined}
-          aria-describedby={description || undefined}
-          className={`min-h-(--control-min-height) min-w-0 flex-1 rounded-(--control-radius) border border-(--field-border) bg-(--field-background) px-3 py-2 text-base aria-invalid:border-(--field-invalid-border) disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:text-muted read-only:bg-surface-secondary ${className}`}
-        />
+        {hasEndAdornment ? (
+          <div className="relative min-w-0 flex-1">
+            {input}
+            <div className="absolute inset-y-0 right-0 flex items-center">
+              {endAdornment}
+            </div>
+          </div>
+        ) : (
+          input
+        )}
         {unit && (
           <span
             id={unitId}
