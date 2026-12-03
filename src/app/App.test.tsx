@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
@@ -10,15 +10,19 @@ const organizer = { id: "organizer", email: "organizer@example.test" };
 const session = { user: organizer, access_token: "test-token" } as Session;
 let initialSession: Session | null;
 let configured: boolean;
+let authChange: (event: AuthChangeEvent, session: Session | null) => void;
+const revokeObjectURL = vi.fn();
 const auth = {
   initialize: async () => ({ error: null }),
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
+  admin: { signOut: vi.fn() },
   onAuthStateChange(
     callback: (event: AuthChangeEvent, session: Session | null) => void,
   ) {
+    authChange = callback;
     queueMicrotask(() => callback("INITIAL_SESSION", initialSession));
     return { data: { subscription: { unsubscribe() {} } } };
   },
@@ -33,6 +37,16 @@ beforeEach(() => {
   initialSession = null;
   configured = true;
   auth.signOut.mockResolvedValue({ error: null });
+  auth.admin.signOut.mockResolvedValue({ error: null });
+  Object.assign(URL, { revokeObjectURL });
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    close(this: HTMLDialogElement) {
+      this.open = false;
+    },
+  });
 });
 afterEach(() => window.history.replaceState(null, "", "/"));
 
@@ -44,13 +58,21 @@ const findHeading = (name: string) => findByRole("heading", { name });
 const enter = (label: string, value: string) =>
   fireEvent.change(getByLabelText(label), { target: { value } });
 function TestApp() {
-  const { state, recordWork } = useCertificateSession();
+  const { state, recordWork, registerObjectUrl } = useCertificateSession();
   return (
     <>
       <App />
-      <button onClick={() => recordWork(organizer.id)}>
+      <button
+        onClick={() => {
+          registerObjectUrl("blob:test-template");
+          recordWork(organizer.id, { setup: true, names: true, layout: true });
+        }}
+      >
         {state.hasWork ? "Work retained" : "Record work"}
       </button>
+      <span hidden data-testid="session">
+        {JSON.stringify(state)}
+      </span>
     </>
   );
 }
@@ -125,6 +147,7 @@ it.each(["invite", "recovery"])(
     expect(button("Work retained")).toBeVisible();
     auth.signOut.mockClear();
     await click("Sign out");
+    await confirm("Sign out");
     expect(auth.signOut).toHaveBeenCalledOnce();
     expect(heading("Sign in")).toBeVisible();
     expect(screen.queryByText(/password updated/i)).not.toBeInTheDocument();
@@ -154,6 +177,126 @@ it("keeps a pending recovery update gated, shows failure, and safely exits", asy
   await click("Back to sign in");
   expect(auth.signOut).toHaveBeenCalledOnce();
   expect(heading("Sign in")).toBeVisible();
+});
+
+const confirm = (name: string) =>
+  userEvent.click(within(getByRole("dialog")).getByRole("button", { name }));
+const readSession = () => screen.getByTestId("session").textContent;
+const otherSession = {
+  ...session,
+  user: { ...session.user, id: "other", email: "other@example.test" },
+};
+async function openWorkspace() {
+  initialSession = session;
+  renderApp();
+  await findHeading("Hugo Certificate Generator");
+}
+async function signInWith(session: Session) {
+  auth.signInWithPassword.mockResolvedValue({
+    data: { session, user: session.user },
+    error: null,
+  });
+  enter("Email", session.user.email!);
+  enter("Password", "Test123!");
+  await click("Sign in");
+}
+
+it("hides the workspace on expiry and resumes the exact session for the same organizer", async () => {
+  await openWorkspace();
+  await click("Record work");
+  await click("Layout");
+  const retained = readSession();
+  act(() => authChange("SIGNED_OUT", null));
+  expect(heading("Sign in again")).toBeVisible();
+  expect(screen.getByText(/recovery link in another tab/i)).toBeVisible();
+  expect(queryByRole("button", { name: "Sign out" })).toBeNull();
+  expect(readSession()).toBe(retained);
+  await signInWith(session);
+  expect(button("Layout")).toHaveAttribute("aria-current", "step");
+  expect(readSession()).toBe(retained);
+});
+
+it("isolates retained work and lets the new organizer return or confirm clearing it", async () => {
+  await openWorkspace();
+  await click("Record work");
+  await click("Names");
+  const retained = readSession();
+  act(() => authChange("SIGNED_OUT", null));
+  await signInWith(otherSession);
+  expect(heading("Identity mismatch")).toBeVisible();
+  expect(screen.queryByText(organizer.email)).toBeNull();
+  expect(queryByRole("button", { name: "Names" })).toBeNull();
+  auth.signOut.mockResolvedValueOnce({ error: { status: 503 } });
+  await click("Sign in as original organizer");
+  expect(heading("Sign in again")).toBeVisible();
+  expect(getByRole("alert")).toHaveTextContent(
+    "Remote sign-out could not be confirmed. Retained work is still in this tab.",
+  );
+  await click("Retry remote sign-out");
+  expect(queryByRole("alert")).toBeNull();
+  expect(readSession()).toBe(retained);
+  await signInWith(otherSession);
+  await click("Clear work and start new session");
+  expect(getByRole("dialog")).toHaveAccessibleDescription(
+    /certificate work.*current organizer sign-in/i,
+  );
+  await confirm("Clear work and start new session");
+  expect(screen.getByText(otherSession.user.email)).toBeVisible();
+  expect(JSON.parse(readSession()!).ownerUserId).toBeNull();
+  expect(button("Record work")).toBeVisible();
+  expect(location.search).toBe("?step=setup");
+});
+
+it("clears work and the leave warning before retrying a failed remote sign-out", async () => {
+  await openWorkspace();
+  const leaving = () =>
+    !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+  expect(leaving()).toBe(false);
+  await click("Record work");
+  expect(leaving()).toBe(true);
+  await click("Names");
+  auth.signOut.mockResolvedValueOnce({ error: { status: 503 } });
+  await click("Sign out");
+  expect(auth.signOut).not.toHaveBeenCalled();
+  expect(button("Work retained")).toBeInTheDocument();
+  await confirm("Sign out");
+  expect(revokeObjectURL).toHaveBeenCalledWith("blob:test-template");
+  expect(revokeObjectURL.mock.invocationCallOrder[0]).toBeLessThan(
+    auth.signOut.mock.invocationCallOrder[0],
+  );
+  expect(button("Record work")).toBeVisible();
+  expect(leaving()).toBe(false);
+  expect(location.search).toBe("?step=setup");
+  expect(getByRole("alert")).toHaveTextContent(
+    "Local work cleared. Remote sign-out could not be confirmed.",
+  );
+  await click("Retry remote sign-out");
+  expect(auth.admin.signOut).toHaveBeenCalledWith("test-token");
+  expect(queryByRole("alert")).toBeNull();
+  expect(button("Record work")).toBeVisible();
+});
+
+it("normalizes an inaccessible deep link and preserves work through Back and Forward", async () => {
+  history.replaceState(null, "", "?step=layout");
+  await openWorkspace();
+  expect(await findByRole("status")).toHaveTextContent(
+    "Complete Setup before opening Layout.",
+  );
+  expect(location.search).toBe("?step=setup");
+  await click("Record work");
+  await click("Names");
+  const names = readSession();
+  await click("Preview & Download");
+  const preview = readSession();
+  for (const [direction, name, expected, query] of [
+    ["back", "Names", names, "?step=names"],
+    ["forward", "Preview & Download", preview, "?step=preview"],
+  ] as const) {
+    history[direction]();
+    await findByRole("button", { name, current: "step" });
+    expect(readSession()).toBe(expected);
+    expect(location.search).toBe(query);
+  }
 });
 
 it("clears a failed recovery callback and opens a fresh recovery request", async () => {
