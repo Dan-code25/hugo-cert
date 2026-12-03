@@ -48,7 +48,10 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => window.history.replaceState(null, "", "/"));
+afterEach(() => {
+  vi.unstubAllEnvs();
+  window.history.replaceState(null, "", "/");
+});
 
 const { findByRole, getByRole, getByLabelText, queryByRole } = screen;
 const button = (name: string) => getByRole("button", { name });
@@ -102,7 +105,7 @@ it("validates a recovery email and shows a neutral result before returning to si
   enter("Email", organizer.email);
   await click("Send recovery email");
   expect(auth.resetPasswordForEmail).toHaveBeenCalledWith(organizer.email, {
-    redirectTo: window.location.origin,
+    redirectTo: `${window.location.origin}/`,
   });
   expect(getByRole("status")).toHaveTextContent(
     /if an approved account exists/i,
@@ -110,6 +113,27 @@ it("validates a recovery email and shows a neutral result before returning to si
   await click("Back to sign in");
   expect(heading("Sign in")).toBeVisible();
 });
+
+it.each([
+  ["/", "/hugo-cert/?step=setup#frag"],
+  ["/hugo-cert/", "/hugo-cert/nested/?step=setup#frag"],
+])(
+  "sends a clean subpath recovery redirect with base %s from %s",
+  async (base, path) => {
+    vi.stubEnv("BASE_URL", base);
+    history.replaceState(null, "", path);
+    auth.resetPasswordForEmail.mockResolvedValue({ error: null });
+    renderApp();
+    await findHeading("Sign in");
+    await click("Forgot password?");
+    enter("Email", organizer.email);
+    await click("Send recovery email");
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledExactlyOnceWith(
+      organizer.email,
+      { redirectTo: `${window.location.origin}/hugo-cert/` },
+    );
+  },
+);
 
 it.each(["invite", "recovery"])(
   "completes %s setup and sign-out",
@@ -142,7 +166,7 @@ it.each(["invite", "recovery"])(
     enter("Email", organizer.email);
     enter("Password", "Test123!");
     await click("Sign in");
-    expect(heading("Hugo Certificate Generator")).toBeVisible();
+    expect(heading("Setup")).toBeVisible();
     await click("Record work");
     expect(button("Work retained")).toBeVisible();
     auth.signOut.mockClear();
@@ -189,7 +213,7 @@ const otherSession = {
 async function openWorkspace() {
   initialSession = session;
   renderApp();
-  await findHeading("Hugo Certificate Generator");
+  await findHeading("Setup");
 }
 async function signInWith(session: Session) {
   auth.signInWithPassword.mockResolvedValue({
@@ -236,7 +260,7 @@ it("drops the abandoned recovery screen after a cross-tab sign-in", async () => 
   await findHeading("Sign in");
   await click("Forgot password?");
   act(() => authChange("SIGNED_IN", session));
-  expect(heading("Hugo Certificate Generator")).toBeVisible();
+  expect(heading("Setup")).toBeVisible();
   act(() => authChange("SIGNED_OUT", null));
   expect(heading("Sign in again")).toBeVisible();
 });

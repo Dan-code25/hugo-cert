@@ -43,6 +43,10 @@ export type ForgotPasswordFormProps = EmailFields & {
   onSubmit: () => void;
   onBackToSignIn: () => void;
 };
+export type SavePassword = (
+  password: string,
+) => Promise<PasswordUpdateResult | undefined>;
+
 export type ResetPasswordFormProps = PasswordFields & {
   mode: PasswordSetup;
   status: "idle" | "validating" | "submitting";
